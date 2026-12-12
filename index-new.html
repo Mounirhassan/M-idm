@@ -1,0 +1,3226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebIDM - مدير التحميلات السريع</title>
+
+  <!-- Google Fonts: Cairo (Arabic) & Inter (English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html[lang="ar"] body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    }
+    html[lang="en"] body {
+      font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-300 overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- ==================== TOP TOOLBAR (IDM STYLE) ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand & Mobile Sidebar Button -->
+      <div class="flex items-center gap-2.5">
+        <button id="btn-mobile-sidebar" type="button" data-i18n-aria="ariaSidebar" aria-label="القائمة الجانبية"
+          class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight flex items-center gap-1.5">
+              <span>WebIDM</span>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Chrome</span>
+            </h1>
+            <p data-i18n="brandSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">مدير التحميلات السريع</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Toolbar Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Add URL -->
+        <button id="btn-add-url" type="button"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-l from-emerald-500 to-cyan-600 hover:from-emerald-400 hover:to-cyan-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-500/20 transition active:scale-95">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span data-i18n="btnAddUrl">إضافة رابط</span>
+        </button>
+
+        <!-- Resume Selected -->
+        <button id="btn-resume" type="button" disabled data-i18n-title="tipResume" title="استئناف التحميل المحدد"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 hover:text-emerald-600 dark:hover:text-emerald-400 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700/80 disabled:opacity-40 disabled:pointer-events-none transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3l14 9-14 9V3z" />
+          </svg>
+          <span data-i18n="btnResume" class="hidden md:inline">استئناف</span>
+        </button>
+
+        <!-- Pause Selected -->
+        <button id="btn-pause" type="button" disabled data-i18n-title="tipPause" title="إيقاف التحميل المحدد مؤقتاً"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/15 hover:text-amber-600 dark:hover:text-amber-400 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700/80 disabled:opacity-40 disabled:pointer-events-none transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 4H6v16h4V4zM18 4h-4v16h4V4z" />
+          </svg>
+          <span data-i18n="btnPause" class="hidden md:inline">إيقاف مؤقت</span>
+        </button>
+
+        <!-- Stop All -->
+        <button id="btn-stop-all" type="button" data-i18n-title="tipStopAll" title="إيقاف جميع التحميلات النشطة"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-orange-500/15 hover:text-orange-600 dark:hover:text-orange-400 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700/80 transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="6" y="6" width="12" height="12" rx="2" />
+          </svg>
+          <span data-i18n="btnStopAll" class="hidden lg:inline">إيقاف الكل</span>
+        </button>
+
+        <!-- Delete Selected -->
+        <button id="btn-delete" type="button" disabled data-i18n-title="tipDelete" title="حذف التحميل المحدد"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700/80 disabled:opacity-40 disabled:pointer-events-none transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span data-i18n="btnDelete" class="hidden xl:inline">حذف</span>
+        </button>
+
+        <div class="hidden sm:block w-px h-6 bg-slate-200 dark:bg-slate-700 mx-0.5"></div>
+
+        <!-- Demo Simulation Button -->
+        <button id="btn-demo-toolbar" type="button" data-i18n-title="tipDemo" title="تشغيل تجربة محاكاة واقعية بحجم 50 ميجابايت"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-xs sm:text-sm font-bold border border-cyan-500/25 transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span data-i18n="btnDemoToolbar" class="hidden sm:inline">تجربة محاكاة</span>
+        </button>
+
+        <!-- Settings -->
+        <button id="btn-settings" type="button" data-i18n-title="tipSettings" title="الإعدادات"
+          class="p-2 sm:px-3 sm:py-2 inline-flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700/80 transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span data-i18n="btnSettings" class="hidden xl:inline">الإعدادات</span>
+        </button>
+
+        <!-- Language Toggle (AR / EN) -->
+        <button id="btn-lang-toggle" type="button" data-i18n-title="tipLangToggle" title="Switch to English"
+          class="px-2.5 py-2 inline-flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 hover:text-emerald-600 dark:hover:text-emerald-400 text-slate-700 dark:text-slate-200 text-xs font-extrabold border border-slate-200 dark:border-slate-700/80 transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9" />
+          </svg>
+          <span id="lang-toggle-label">EN</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="btn-theme-toggle" type="button" data-i18n-aria="ariaTheme" data-i18n-title="tipTheme" aria-label="تبديل المظهر" title="تبديل الوضع الليلي / النهاري"
+          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700/80 transition">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <div class="flex-1 flex relative min-h-0">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+    <!-- ==================== SIDEBAR (ADAPTIVE RTL / LTR) ==================== -->
+    <aside id="sidebar"
+      class="fixed lg:static inset-y-0 right-0 z-40 w-64 shrink-0 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col justify-between transform translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <div class="p-3.5 overflow-y-auto space-y-5">
+        <!-- Mobile Drawer Header -->
+        <div class="flex items-center justify-between lg:hidden pb-2 border-b border-slate-200 dark:border-slate-800">
+          <span data-i18n="sidebarMobileTitle" class="font-bold text-sm text-slate-700 dark:text-slate-200">التصنيفات</span>
+          <button id="btn-close-sidebar" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Status Filters -->
+        <div>
+          <p data-i18n="sidebarStatusHeading" class="px-2.5 mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">حالة التحميلات</p>
+          <nav class="space-y-1" id="status-filter-list">
+            <button type="button" data-filter-type="status" data-filter-value="all"
+              class="filter-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                </svg>
+                <span data-i18n="catAll">جميع التحميلات</span>
+              </span>
+              <span id="count-all" class="text-xs px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 font-bold">0</span>
+            </button>
+
+            <button type="button" data-filter-type="status" data-filter-value="active"
+              class="filter-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-cyan-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span data-i18n="catActive">قيد التحميل</span>
+              </span>
+              <span id="count-active" class="text-xs px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 font-bold">0</span>
+            </button>
+
+            <button type="button" data-filter-type="status" data-filter-value="completed"
+              class="filter-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span data-i18n="catCompleted">مكتملة</span>
+              </span>
+              <span id="count-completed" class="text-xs px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 font-bold">0</span>
+            </button>
+
+            <button type="button" data-filter-type="status" data-filter-value="paused"
+              class="filter-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span data-i18n="catPaused">متوقفة مؤقتاً</span>
+              </span>
+              <span id="count-paused" class="text-xs px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 font-bold">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- File Type Categories -->
+        <div>
+          <p data-i18n="sidebarTypesHeading" class="px-2.5 mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">نوع الملفات</p>
+          <nav class="space-y-1" id="category-filter-list">
+            <button type="button" data-filter-type="category" data-filter-value="compressed"
+              class="filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-purple-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                </svg>
+                <span data-i18n="catCompressedShort">مضغوطة</span>
+              </span>
+              <span id="count-cat-compressed" class="text-xs text-slate-400 font-semibold">0</span>
+            </button>
+
+            <button type="button" data-filter-type="category" data-filter-value="documents"
+              class="filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-sky-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span data-i18n="catDocuments">مستندات</span>
+              </span>
+              <span id="count-cat-documents" class="text-xs text-slate-400 font-semibold">0</span>
+            </button>
+
+            <button type="button" data-filter-type="category" data-filter-value="media"
+              class="filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-pink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span data-i18n="catMedia">وسائط</span>
+              </span>
+              <span id="count-cat-media" class="text-xs text-slate-400 font-semibold">0</span>
+            </button>
+
+            <button type="button" data-filter-type="category" data-filter-value="programs"
+              class="filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                <span data-i18n="catPrograms">برامج</span>
+              </span>
+              <span id="count-cat-programs" class="text-xs text-slate-400 font-semibold">0</span>
+            </button>
+
+            <button type="button" data-filter-type="category" data-filter-value="other"
+              class="filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                <span data-i18n="catOther">أخرى</span>
+              </span>
+              <span id="count-cat-other" class="text-xs text-slate-400 font-semibold">0</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Total Bandwidth Live Speed Meter -->
+      <div class="p-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60">
+        <div class="rounded-xl p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-1">
+            <span data-i18n="sidebarTotalSpeed" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">السرعة الإجمالية</span>
+            <span id="sidebar-active-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span id="total-bandwidth-speed" dir="ltr" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">0 KB/s</span>
+            <span id="total-active-conns" class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">0 اتصال</span>
+          </div>
+          <div class="mt-2 h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div id="bandwidth-bar" class="h-full w-0 rounded-full bg-gradient-to-l from-emerald-500 to-cyan-400 transition-all duration-300"></div>
+          </div>
+          <div id="speed-limit-indicator" class="hidden mt-1.5 text-[10px] text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
+            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="speed-limit-text">حد السرعة: 0 KB/s</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== CENTER CONTENT (QUEUE + INSPECTOR) ==================== -->
+    <main class="flex-1 flex flex-col min-w-0 bg-slate-50/70 dark:bg-slate-950">
+
+      <!-- Sub-header Search & Quick Actions -->
+      <div class="px-3 sm:px-5 py-2.5 border-b border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-white/60 dark:bg-slate-900/40">
+        <div class="relative flex-1 min-w-[200px] max-w-md">
+          <svg id="search-icon" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="search-input" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="ابحث باسم الملف أو الرابط..."
+            class="w-full pr-9 pl-3 py-1.5 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition" />
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+          <span id="active-filter-label" class="px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">جميع التحميلات</span>
+          <button id="btn-clear-completed" type="button" data-i18n="btnClearCompleted"
+            class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 font-semibold transition">
+            مسح المكتمل والملغي
+          </button>
+        </div>
+      </div>
+
+      <!-- Download Queue Area -->
+      <div class="flex-1 overflow-auto p-3 sm:p-4">
+        <!-- Empty State Quick-Start Banner -->
+        <div id="empty-state" class="max-w-3xl mx-auto my-6 sm:my-10 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 text-center shadow-sm">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-500">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+            </svg>
+          </div>
+          <h2 data-i18n="emptyHeroTitle" class="text-xl font-extrabold mb-1.5">ابدأ التحميل السريع متعدد الاتصالات</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 max-w-xl mx-auto mb-6">
+            <span data-i18n="emptyHeroDesc1">يقسم</span>
+            <strong>WebIDM</strong>
+            <span data-i18n="emptyHeroDesc2">الملف إلى ما يصل إلى 16 اتصالاً متوازياً عبر طلبات</span>
+            <code dir="ltr" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs text-cyan-600 dark:text-cyan-400">HTTP Range</code>
+            <span data-i18n="emptyHeroDesc3">مع دعم كامل للإيقاف المؤقت والاستئناف الفوري داخل Chrome.</span>
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5 mb-6">
+            <button type="button" id="empty-btn-add"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-l from-emerald-500 to-cyan-600 hover:from-emerald-400 hover:to-cyan-500 text-white text-sm font-bold shadow-lg shadow-emerald-500/20 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span data-i18n="emptyBtnAdd">إضافة رابط تحميل</span>
+            </button>
+
+            <button type="button" id="empty-btn-demo"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 text-sm font-bold transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span data-i18n="emptyBtnDemo">وضع المحاكاة (Demo - 50 MB)</span>
+            </button>
+          </div>
+
+          <!-- Instant Real CORS-Friendly Test Files -->
+          <div class="pt-5 border-t border-slate-200 dark:border-slate-800">
+            <p data-i18n="emptyTestPrompt" class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-3">أو جرّب التحميل الحقيقي فوراً بملفات تدعم CORS:</p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" data-quick-url="https://upload.wikimedia.org/wikipedia/commons/3/3f/Fronalpstock_big.jpg" data-quick-name="Fronalpstock_big.jpg"
+                class="quick-test-btn px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-emerald-500/15 hover:border-emerald-500/40 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+                <span data-i18n="testChipImage">صورة بانوراما عالية الدقة (~2.4 MB)</span>
+              </button>
+              <button type="button" data-quick-url="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" data-quick-name="three.module.min.js"
+                class="quick-test-btn px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-emerald-500/15 hover:border-emerald-500/40 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                <span data-i18n="testChipThree">مكتبة Three.js (~650 KB)</span>
+              </button>
+              <button type="button" data-quick-url="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" data-quick-name="chart.umd.js"
+                class="quick-test-btn px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-emerald-500/15 hover:border-emerald-500/40 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span data-i18n="testChipChart">مكتبة Chart.js (~205 KB)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Queue Table Container -->
+        <div id="table-container" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table id="downloads-table" class="w-full text-right border-collapse min-w-[780px]">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
+                  <th data-i18n="thFilename" class="py-3 px-4">اسم الملف</th>
+                  <th data-i18n="thSize" class="py-3 px-3 w-28">الحجم</th>
+                  <th data-i18n="thProgress" class="py-3 px-3 w-44">التقدم</th>
+                  <th data-i18n="thSpeed" class="py-3 px-3 w-28">السرعة</th>
+                  <th data-i18n="thEta" class="py-3 px-3 w-28">الوقت المتبقي</th>
+                  <th data-i18n="thConns" class="py-3 px-3 w-28">الاتصالات</th>
+                  <th data-i18n="thStatus" class="py-3 px-4 w-52">الحالة والإجراء</th>
+                </tr>
+              </thead>
+              <tbody id="download-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
+                <!-- Rows dynamically rendered -->
+              </tbody>
+            </table>
+          </div>
+          <!-- Filtered Empty State -->
+          <div id="filtered-empty" data-i18n="filteredEmpty" class="hidden py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+            لا توجد تحميلات مطابقة للفلتر أو البحث الحالي.
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== BOTTOM LIVE INSPECTOR PANEL (IDM CLASSIC) ==================== -->
+      <section id="inspector-panel" class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.35)]">
+        <!-- Inspector Header Bar -->
+        <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-950/50">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" id="inspector-status-dot"></span>
+            <h3 class="text-xs sm:text-sm font-extrabold truncate" id="inspector-title">تفاصيل التحميل المحدد</h3>
+            <span id="inspector-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full"></span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="inspector-copy-url" type="button" class="hidden px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300/70 dark:hover:bg-slate-700 text-xs font-semibold transition inline-flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span data-i18n="btnCopyUrl">نسخ الرابط</span>
+            </button>
+            <button id="inspector-toggle-collapse" type="button" data-i18n-title="tipToggleInspector" title="طي / توسيع لوحة التفاصيل"
+              class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 transition">
+              <svg id="inspector-chevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inspector Body -->
+        <div id="inspector-body" class="p-4">
+          <!-- Placeholder when no task selected -->
+          <div id="inspector-empty" data-i18n="inspectorEmpty" class="py-5 text-center text-xs sm:text-sm text-slate-400 dark:text-slate-500">
+            اختر أي تحميل من الجدول أعلاه لعرض خريطة الأجزاء، تقدم كل اتصال، والرسم البياني الحي للسرعة.
+          </div>
+
+          <!-- Active Task Details -->
+          <div id="inspector-content" class="hidden space-y-4">
+            <!-- CORS Helper Banner (shown only on cors_error) -->
+            <div id="inspector-cors-box" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-1 flex-1 min-w-[220px]">
+                  <p class="font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <span data-i18n="corsTitle">هذا الخادم يمنع القراءة المباشرة من المتصفح (سياسة CORS)</span>
+                  </p>
+                  <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <span data-i18n="corsDesc1">يمكنك تحميل الملف مباشرة عبر محرك متصفح Chrome، أو إدخال رابط</span>
+                    <strong>CORS Proxy</strong>
+                    <span data-i18n="corsDesc2">خاص بك في الإعدادات لتمكين التحميل متعدد الاتصالات.</span>
+                  </p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button id="cors-direct-chrome-btn" type="button" data-i18n="btnCorsChrome"
+                    class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-sm transition">
+                    تحميل مباشر عبر Chrome
+                  </button>
+                  <button id="cors-open-settings-btn" type="button" data-i18n="btnCorsProxySettings"
+                    class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-amber-500/30 text-amber-700 dark:text-amber-300 font-bold hover:bg-amber-500/10 transition">
+                    إعدادات Proxy
+                  </button>
+                </div>
+              </div>
+              <details class="mt-2.5 pt-2 border-t border-amber-500/20 text-slate-600 dark:text-slate-400">
+                <summary data-i18n="corsFaqQuestion" class="cursor-pointer font-bold text-amber-700 dark:text-amber-400 select-none">لماذا يحدث خطأ CORS وكيف أفعّل Proxy؟</summary>
+                <p class="mt-1.5 leading-relaxed">
+                  <span data-i18n="corsFaqAns1">يفرض متصفح Chrome أماناً يمنع مواقع الويب من قراءة بايتات ملفات مستضافة على خوادم أخرى ما لم يرسل الخادم ترويسة</span>
+                  <code dir="ltr" class="px-1 rounded bg-slate-200 dark:bg-slate-800">Access-Control-Allow-Origin</code>.
+                  <span data-i18n="corsFaqAns2">يمكنك تجاوز ذلك بتمرير الرابط عبر خادم وسيط خاص بك (مثل Cloudflare Worker) وإدخال بدايته في نافذة الإعدادات.</span>
+                </p>
+              </details>
+            </div>
+
+            <!-- Stats & Speed Chart Grid -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+              <!-- Metadata Stats (7 cols) -->
+              <div class="xl:col-span-7 flex flex-col justify-between gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+                    <span data-i18n="statTotalSize" class="block text-[11px] text-slate-400 mb-0.5">الحجم الكلي</span>
+                    <span id="stat-total-size" dir="ltr" class="font-bold text-sm tabular-nums">-</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+                    <span data-i18n="statDownloaded" class="block text-[11px] text-slate-400 mb-0.5">تم تحميله</span>
+                    <span id="stat-downloaded" dir="ltr" class="font-bold text-sm text-emerald-600 dark:text-emerald-400 tabular-nums">-</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+                    <span data-i18n="statSpeed" class="block text-[11px] text-slate-400 mb-0.5">سرعة النقل</span>
+                    <span id="stat-speed" dir="ltr" class="font-bold text-sm text-cyan-600 dark:text-cyan-400 tabular-nums">-</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+                    <span data-i18n="statEta" class="block text-[11px] text-slate-400 mb-0.5">الوقت المتبقي</span>
+                    <span id="stat-eta" class="font-bold text-sm tabular-nums">-</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+                    <span data-i18n="statResume" class="block text-[11px] text-slate-400 mb-0.5">قابلية الاستئناف</span>
+                    <span id="stat-resume" class="font-bold text-sm">-</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+                    <span data-i18n="statStatus" class="block text-[11px] text-slate-400 mb-0.5">الحالة</span>
+                    <span id="stat-status" class="font-bold text-sm truncate block">-</span>
+                  </div>
+                </div>
+
+                <!-- URL display bar -->
+                <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 flex items-center gap-2 text-xs">
+                  <span data-i18n="labelUrlColon" class="text-slate-400 font-bold shrink-0">الرابط:</span>
+                  <span id="stat-url" dir="ltr" class="truncate text-slate-600 dark:text-slate-300 font-mono text-[11px]">-</span>
+                </div>
+
+                <!-- Unified Classic IDM Segmented Progress Bar -->
+                <div>
+                  <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
+                    <span data-i18n="segmentedMapLabel">خريطة أجزاء الملف (التحميل المتوازي)</span>
+                    <span id="stat-percent" dir="ltr" class="text-emerald-600 dark:text-emerald-400 tabular-nums">0%</span>
+                  </div>
+                  <div id="segmented-map" class="h-4 w-full rounded-lg bg-slate-200 dark:bg-slate-800 p-0.5 flex gap-0.5 overflow-hidden border border-slate-300/60 dark:border-slate-700/80">
+                    <!-- Segment slices dynamically generated -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Speed Canvas Chart (5 cols) -->
+              <div class="xl:col-span-5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3 flex flex-col">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-2">
+                  <span data-i18n="chartTitle">مخطط السرعة الحية (آخر 30 ثانية)</span>
+                  <span id="chart-peak-speed" dir="ltr" class="text-cyan-600 dark:text-cyan-400 tabular-nums">الذروة: 0 KB/s</span>
+                </div>
+                <div id="speed-chart-wrapper" class="relative flex-1 min-h-[115px] w-full">
+                  <canvas id="speed-chart-canvas" class="block w-full h-full rounded-lg"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Per-Connection Mini Progress Bars Grid -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span data-i18n="connectionsGridTitle" class="text-xs font-bold text-slate-600 dark:text-slate-300">حالة الاتصالات الفردية</span>
+                <span id="chunks-summary-text" class="text-[11px] text-slate-400 font-semibold"></span>
+              </div>
+              <div id="connections-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+                <!-- Connection cards rendered dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: ADD NEW URL ==================== -->
+  <div id="modal-add-url" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </div>
+          <h2 data-i18n="modalAddTitle" class="text-base font-extrabold">إضافة رابط تحميل جديد</h2>
+        </div>
+        <button type="button" data-close-modal="modal-add-url" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-add-url" class="p-5 space-y-4">
+        <!-- URL Input + Paste -->
+        <div>
+          <label for="input-url" data-i18n="labelDirectUrl" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">رابط الملف المباشر (HTTP / HTTPS)</label>
+          <div class="flex gap-2">
+            <input id="input-url" type="url" required dir="ltr" placeholder="https://example.com/file.zip"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500" />
+            <button id="btn-paste-url" type="button" data-i18n="btnPasteClipboard"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold shrink-0 transition">
+              لصق من الحافظة
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Filename (Optional) -->
+        <div>
+          <label for="input-filename" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+            <span data-i18n="labelCustomFilename">اسم ملف مخصص</span>
+            <span data-i18n="labelCustomFilenameHint" class="text-slate-400 font-normal">(اختياري - يُكتشف تلقائياً إن تُرك فارغاً)</span>
+          </label>
+          <input id="input-filename" type="text" data-i18n-placeholder="placeholderCustomFilename" placeholder="مثال: my-archive.zip"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500" />
+        </div>
+
+        <!-- Connections Slider -->
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <label for="input-connections" data-i18n="labelParallelConns" class="text-xs font-bold text-slate-600 dark:text-slate-300">عدد الاتصالات المتوازية (Segments)</label>
+            <span id="label-connections-val" class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-extrabold">8 اتصالات</span>
+          </div>
+          <input id="input-connections" type="range" min="1" max="16" value="8" class="w-full accent-emerald-500 cursor-pointer" />
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-semibold">
+            <span data-i18n="sliderMinConn">1 اتصال</span>
+            <span data-i18n="sliderRecConn">8 اتصالات (موصى به)</span>
+            <span data-i18n="sliderMaxConn">16 اتصالاً</span>
+          </div>
+        </div>
+
+        <!-- Quick-Fill Test Chips -->
+        <div class="space-y-2">
+          <p data-i18n="modalTestChipsLabel" class="text-xs font-bold text-slate-500 dark:text-slate-400">روابط جاهزة للتجربة الحقيقية (تدعم CORS):</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-fill-url="https://upload.wikimedia.org/wikipedia/commons/3/3f/Fronalpstock_big.jpg" data-fill-name="Fronalpstock_big.jpg"
+              data-i18n="modalChipImage"
+              class="fill-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition">
+              صورة عالية الدقة (~2.4 MB)
+            </button>
+            <button type="button" data-fill-url="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" data-fill-name="three.module.min.js"
+              class="fill-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition">
+              Three.js (~650 KB)
+            </button>
+            <button type="button" data-fill-url="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" data-fill-name="chart.umd.js"
+              class="fill-chip px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition">
+              Chart.js (~205 KB)
+            </button>
+          </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" id="modal-btn-demo" data-i18n="modalBtnDemo"
+            class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-700 dark:text-cyan-300 text-xs font-bold border border-cyan-500/25 transition">
+            تشغيل وضع المحاكاة (50 MB)
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button type="button" data-close-modal="modal-add-url" data-i18n="btnCancelModal"
+              class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
+              إلغاء
+            </button>
+            <button type="submit" data-i18n="btnStartDownloadNow"
+              class="px-5 py-2 rounded-xl bg-gradient-to-l from-emerald-500 to-cyan-600 hover:from-emerald-400 hover:to-cyan-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-500/20 transition">
+              بدء التحميل الآن
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SETTINGS ==================== -->
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h2 data-i18n="modalSettingsTitle" class="text-base font-extrabold">إعدادات WebIDM</h2>
+        <button type="button" data-close-modal="modal-settings" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-settings" class="p-5 space-y-4">
+        <!-- Default Connections -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="setting-default-conns" data-i18n="labelDefaultConns" class="text-xs font-bold text-slate-600 dark:text-slate-300">عدد الاتصالات الافتراضي</label>
+            <span id="setting-conns-badge" class="text-xs font-extrabold text-emerald-500">8</span>
+          </div>
+          <input id="setting-default-conns" type="range" min="1" max="16" value="8" class="w-full accent-emerald-500 cursor-pointer" />
+        </div>
+
+        <!-- Speed Limiter -->
+        <div>
+          <label for="setting-speed-limit" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+            <span data-i18n="labelSpeedLimit">تحديد سرعة التحميل (KB/s)</span>
+            <span data-i18n="labelSpeedLimitHint" class="text-slate-400 font-normal">(0 = غير محدود)</span>
+          </label>
+          <input id="setting-speed-limit" type="number" min="0" step="50" value="0" dir="ltr"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+        </div>
+
+        <!-- CORS Proxy URL -->
+        <div>
+          <label for="setting-cors-proxy" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+            <span data-i18n="labelCorsProxy">رابط CORS Proxy مخصص</span>
+            <span data-i18n="labelOptional" class="text-slate-400 font-normal">(اختياري)</span>
+          </label>
+          <input id="setting-cors-proxy" type="url" dir="ltr" placeholder="https://your-proxy.workers.dev/?url="
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+          <p data-i18n="corsProxyHelp" class="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            اتركه فارغاً للاتصال المباشر. عند إدخال رابط وسيط، سيُلحق رابط التحميل بنهايته لتجاوز قيود CORS في الخوادم التي لا ترسل ترويسات السماح.
+          </p>
+        </div>
+
+        <!-- Clear History Danger Zone (Two-step confirmation without native confirm()) -->
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <p data-i18n="dangerHistoryTitle" class="text-xs font-bold text-rose-600 dark:text-rose-400">سجل التحميلات المحفوظ</p>
+            <p data-i18n="dangerHistoryDesc" class="text-[11px] text-slate-500 dark:text-slate-400">إزالة جميع العناصر المكتملة والمتوقفة من القائمة</p>
+          </div>
+          <button id="btn-clear-history" type="button" data-i18n="btnClearHistory"
+            class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-xs font-bold transition shrink-0">
+            مسح سجل التحميلات
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+          <button type="button" data-close-modal="modal-settings" data-i18n="btnCloseModal"
+            class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
+            إغلاق
+          </button>
+          <button type="submit" data-i18n="btnSaveSettings"
+            class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
+            حفظ الإعدادات
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION ENGINE & UI SCRIPT ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* ================================================================
+       * 1. CONSTANTS, STORAGE KEYS & BILINGUAL I18N DICTIONARY
+       * ================================================================ */
+      const STORAGE_SETTINGS_KEY = 'webidm_settings_v1';
+      const STORAGE_HISTORY_KEY = 'webidm_history_v1';
+      const STORAGE_THEME_KEY = 'webidm_theme_v1';
+      const STORAGE_LANG_KEY = 'webidm_lang_v1';
+
+      const CATEGORY_EXTS = {
+        compressed: ['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz', 'tgz'],
+        documents: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'md', 'json', 'xml', 'js', 'ts', 'css', 'html', 'epub'],
+        media: ['mp4', 'mkv', 'avi', 'mov', 'webm', 'mp3', 'wav', 'flac', 'ogg', 'aac', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'],
+        programs: ['exe', 'msi', 'dmg', 'pkg', 'apk', 'iso', 'deb', 'rpm', 'appimage', 'bin']
+      };
+
+      const MIME_TO_EXT = {
+        'image/jpeg': 'jpg',
+        'image/png': 'png',
+        'image/webp': 'webp',
+        'image/gif': 'gif',
+        'application/pdf': 'pdf',
+        'application/zip': 'zip',
+        'video/mp4': 'mp4',
+        'video/webm': 'webm',
+        'audio/mpeg': 'mp3',
+        'application/json': 'json',
+        'text/plain': 'txt'
+      };
+
+      const I18N = {
+        ar: {
+          pageTitle: 'WebIDM - مدير التحميلات السريع',
+          brandSubtitle: 'مدير التحميلات السريع',
+          ariaSidebar: 'القائمة الجانبية',
+          ariaTheme: 'تبديل المظهر',
+          btnAddUrl: 'إضافة رابط',
+          btnResume: 'استئناف',
+          btnPause: 'إيقاف مؤقت',
+          btnStopAll: 'إيقاف الكل',
+          btnDelete: 'حذف',
+          btnDemoToolbar: 'تجربة محاكاة',
+          btnSettings: 'الإعدادات',
+          tipResume: 'استئناف التحميل المحدد',
+          tipPause: 'إيقاف التحميل المحدد مؤقتاً',
+          tipStopAll: 'إيقاف جميع التحميلات النشطة',
+          tipDelete: 'حذف التحميل المحدد',
+          tipDemo: 'تشغيل تجربة محاكاة واقعية بحجم 50 ميجابايت',
+          tipSettings: 'الإعدادات',
+          tipLangToggle: 'التبديل إلى الإنجليزية (English)',
+          tipTheme: 'تبديل الوضع الليلي / النهاري',
+          tipToggleInspector: 'طي / توسيع لوحة التفاصيل',
+          sidebarMobileTitle: 'التصنيفات',
+          sidebarStatusHeading: 'حالة التحميلات',
+          sidebarTypesHeading: 'نوع الملفات',
+          catAll: 'جميع التحميلات',
+          catActive: 'قيد التحميل',
+          catCompleted: 'مكتملة',
+          catPaused: 'متوقفة مؤقتاً',
+          catCompressed: 'ملفات مضغوطة',
+          catCompressedShort: 'مضغوطة',
+          catDocuments: 'مستندات',
+          catMedia: 'وسائط',
+          catPrograms: 'برامج',
+          catOther: 'أخرى',
+          sidebarTotalSpeed: 'السرعة الإجمالية',
+          speedLimitBadge: 'حد السرعة: {limit} KB/s',
+          searchPlaceholder: 'ابحث باسم الملف أو الرابط...',
+          btnClearCompleted: 'مسح المكتمل والملغي',
+          emptyHeroTitle: 'ابدأ التحميل السريع متعدد الاتصالات',
+          emptyHeroDesc1: 'يقسم',
+          emptyHeroDesc2: 'الملف إلى ما يصل إلى 16 اتصالاً متوازياً عبر طلبات',
+          emptyHeroDesc3: 'مع دعم كامل للإيقاف المؤقت والاستئناف الفوري داخل Chrome.',
+          emptyBtnAdd: 'إضافة رابط تحميل',
+          emptyBtnDemo: 'وضع المحاكاة (Demo - 50 MB)',
+          emptyTestPrompt: 'أو جرّب التحميل الحقيقي فوراً بملفات تدعم CORS:',
+          testChipImage: 'صورة بانوراما عالية الدقة (~2.4 MB)',
+          testChipThree: 'مكتبة Three.js (~650 KB)',
+          testChipChart: 'مكتبة Chart.js (~205 KB)',
+          thFilename: 'اسم الملف',
+          thSize: 'الحجم',
+          thProgress: 'التقدم',
+          thSpeed: 'السرعة',
+          thEta: 'الوقت المتبقي',
+          thConns: 'الاتصالات',
+          thStatus: 'الحالة والإجراء',
+          filteredEmpty: 'لا توجد تحميلات مطابقة للفلتر أو البحث الحالي.',
+          inspectorDefaultTitle: 'تفاصيل التحميل المحدد',
+          btnCopyUrl: 'نسخ الرابط',
+          inspectorEmpty: 'اختر أي تحميل من الجدول أعلاه لعرض خريطة الأجزاء، تقدم كل اتصال، والرسم البياني الحي للسرعة.',
+          corsTitle: 'هذا الخادم يمنع القراءة المباشرة من المتصفح (سياسة CORS)',
+          corsDesc1: 'يمكنك تحميل الملف مباشرة عبر محرك متصفح Chrome، أو إدخال رابط',
+          corsDesc2: 'خاص بك في الإعدادات لتمكين التحميل متعدد الاتصالات.',
+          btnCorsChrome: 'تحميل مباشر عبر Chrome',
+          btnCorsProxySettings: 'إعدادات Proxy',
+          corsFaqQuestion: 'لماذا يحدث خطأ CORS وكيف أفعّل Proxy؟',
+          corsFaqAns1: 'يفرض متصفح Chrome أماناً يمنع مواقع الويب من قراءة بايتات ملفات مستضافة على خوادم أخرى ما لم يرسل الخادم ترويسة',
+          corsFaqAns2: 'يمكنك تجاوز ذلك بتمرير الرابط عبر خادم وسيط خاص بك (مثل Cloudflare Worker) وإدخال بدايته في نافذة الإعدادات.',
+          statTotalSize: 'الحجم الكلي',
+          statDownloaded: 'تم تحميله',
+          statSpeed: 'سرعة النقل',
+          statEta: 'الوقت المتبقي',
+          statResume: 'قابلية الاستئناف',
+          statStatus: 'الحالة',
+          labelUrlColon: 'الرابط:',
+          segmentedMapLabel: 'خريطة أجزاء الملف (التحميل المتوازي)',
+          chartTitle: 'مخطط السرعة الحية (آخر 30 ثانية)',
+          chartPeak: 'الذروة: {speed}',
+          connectionsGridTitle: 'حالة الاتصالات الفردية',
+          chunksSummary: '{done} / {total} أجزاء مكتملة',
+          connTooltip: 'اتصال #{idx}: {pct}%',
+          modalAddTitle: 'إضافة رابط تحميل جديد',
+          labelDirectUrl: 'رابط الملف المباشر (HTTP / HTTPS)',
+          btnPasteClipboard: 'لصق من الحافظة',
+          labelCustomFilename: 'اسم ملف مخصص',
+          labelCustomFilenameHint: '(اختياري - يُكتشف تلقائياً إن تُرك فارغاً)',
+          placeholderCustomFilename: 'مثال: my-archive.zip',
+          labelParallelConns: 'عدد الاتصالات المتوازية (Segments)',
+          sliderMinConn: '1 اتصال',
+          sliderRecConn: '8 اتصالات (موصى به)',
+          sliderMaxConn: '16 اتصالاً',
+          modalTestChipsLabel: 'روابط جاهزة للتجربة الحقيقية (تدعم CORS):',
+          modalChipImage: 'صورة عالية الدقة (~2.4 MB)',
+          modalBtnDemo: 'تشغيل وضع المحاكاة (50 MB)',
+          btnCancelModal: 'إلغاء',
+          btnStartDownloadNow: 'بدء التحميل الآن',
+          modalSettingsTitle: 'إعدادات WebIDM',
+          labelDefaultConns: 'عدد الاتصالات الافتراضي',
+          labelSpeedLimit: 'تحديد سرعة التحميل (KB/s)',
+          labelSpeedLimitHint: '(0 = غير محدود)',
+          labelCorsProxy: 'رابط CORS Proxy مخصص',
+          labelOptional: '(اختياري)',
+          corsProxyHelp: 'اتركه فارغاً للاتصال المباشر. عند إدخال رابط وسيط، سيُلحق رابط التحميل بنهايته لتجاوز قيود CORS في الخوادم التي لا ترسل ترويسات السماح.',
+          dangerHistoryTitle: 'سجل التحميلات المحفوظ',
+          dangerHistoryDesc: 'إزالة جميع العناصر المكتملة والمتوقفة من القائمة',
+          btnClearHistory: 'مسح سجل التحميلات',
+          btnConfirmClearHistory: 'تأكيد المسح النهائي؟',
+          btnCloseModal: 'إغلاق',
+          btnSaveSettings: 'حفظ الإعدادات',
+          unknownSize: 'غير معروف',
+          probingFilename: 'جاري الفحص...',
+          statusProbing: 'جاري الفحص...',
+          statusDownloading: 'جاري التحميل',
+          statusPaused: 'متوقف مؤقتاً',
+          statusCompleted: 'مكتمل',
+          statusError: 'فشل التحميل',
+          statusCorsError: 'محجوب بسبب CORS',
+          statusCancelled: 'ملغي',
+          resumeYes: 'نعم (Range مدعوم)',
+          resumeNo: 'لا (اتصال واحد)',
+          badgeSim: 'محاكاة',
+          actionSaveReport: 'حفظ التقرير',
+          actionSaveFile: 'حفظ الملف',
+          actionRestart: 'إعادة التحميل',
+          actionChrome: 'تحميل عبر Chrome',
+          errCorsMsg: 'منع المتصفح الاتصال بسبب سياسة CORS أو تعذر الوصول للخادم',
+          errHttpMsg: 'استجاب الخادم بخطأ {code}',
+          errGenericMsg: 'حدث خطأ غير متوقع في الاتصال',
+          toastCopied: 'تم نسخ الرابط إلى الحافظة',
+          toastCopyFail: 'تعذر نسخ الرابط تلقائياً',
+          toastRangeUnsupported: 'هذا الخادم لا يدعم طلبات Range؛ لا يمكن الإيقاف المؤقت والاستئناف لهذا الملف.',
+          toastCorsBlocked: 'تم حجب "{name}" بسبب CORS — يمكنك استخدام التحميل المباشر عبر Chrome',
+          toastDownloadFailedName: 'فشل تحميل "{name}": {err}',
+          toastDownloadFailed: 'فشل التحميل: {err}',
+          toastSimComplete: 'اكتملت تجربة المحاكاة ({name}) بنجاح! يمكنك الضغط على "حفظ التقرير".',
+          toastRealComplete: 'اكتمل تحميل "{name}" بنجاح! جاري الحفظ في Chrome...',
+          toastPrevSession: 'هذا الملف من جلسة سابقة؛ اضغط "إعادة التحميل" لحفظه من جديد.',
+          toastChromeDirect: 'تم فتح الرابط للتحميل المباشر عبر متصفح Chrome',
+          toastInvalidUrl: 'يرجى إدخال رابط صحيح يبدأ بـ http:// أو https://',
+          toastSimStart: 'بدء تجربة المحاكاة (50 MB عبر {conns})',
+          toastPasted: 'تم لصق الرابط من الحافظة',
+          toastPasteShortcut: 'اضغط Ctrl+V داخل حقل الرابط للصق',
+          toastStoppedAll: 'تم إيقاف {count} تحميل نشط',
+          toastNoActiveToStop: 'لا توجد تحميلات نشطة حالياً',
+          toastDeleted: 'تم حذف التحميل من القائمة',
+          toastClearedFinished: 'تم مسح {count} عنصر من القائمة',
+          toastNothingToClear: 'لا توجد عناصر مكتملة أو ملغاة لمسحها',
+          toastSettingsSaved: 'تم حفظ الإعدادات بنجاح',
+          toastHistoryCleared: 'تم مسح سجل التحميلات بالكامل',
+          demoReportTitle: 'WebIDM - تقرير اكتمال تجربة المحاكاة',
+          demoReportFile: 'اسم الملف المحاكى',
+          demoReportSize: 'الحجم المحاكى',
+          demoReportConns: 'عدد الاتصالات المتوازية',
+          demoReportDate: 'التاريخ',
+          demoReportNote: 'تم توليد هذا الملف النصي الصغير بدلاً من 50 ميجابايت فارغة للحفاظ على ذاكرة المتصفح.'
+        },
+        en: {
+          pageTitle: 'WebIDM - Fast Multi-Connection Download Manager',
+          brandSubtitle: 'Fast Download Manager',
+          ariaSidebar: 'Toggle Sidebar',
+          ariaTheme: 'Toggle Theme',
+          btnAddUrl: 'Add URL',
+          btnResume: 'Resume',
+          btnPause: 'Pause',
+          btnStopAll: 'Stop All',
+          btnDelete: 'Delete',
+          btnDemoToolbar: 'Demo Sim',
+          btnSettings: 'Settings',
+          tipResume: 'Resume selected download',
+          tipPause: 'Pause selected download',
+          tipStopAll: 'Stop all active downloads',
+          tipDelete: 'Delete selected download',
+          tipDemo: 'Run realistic 50 MB multi-connection simulation',
+          tipSettings: 'Settings',
+          tipLangToggle: 'التبديل إلى العربية (Arabic)',
+          tipTheme: 'Switch Dark / Light Mode',
+          tipToggleInspector: 'Collapse / Expand Inspector Panel',
+          sidebarMobileTitle: 'Categories',
+          sidebarStatusHeading: 'Download Status',
+          sidebarTypesHeading: 'File Categories',
+          catAll: 'All Downloads',
+          catActive: 'Downloading',
+          catCompleted: 'Completed',
+          catPaused: 'Paused',
+          catCompressed: 'Compressed Archives',
+          catCompressedShort: 'Compressed',
+          catDocuments: 'Documents',
+          catMedia: 'Media',
+          catPrograms: 'Programs',
+          catOther: 'Other',
+          sidebarTotalSpeed: 'Total Bandwidth',
+          speedLimitBadge: 'Speed Limit: {limit} KB/s',
+          searchPlaceholder: 'Search by file name or URL...',
+          btnClearCompleted: 'Clear Finished',
+          emptyHeroTitle: 'Start Fast Multi-Connection Downloading',
+          emptyHeroDesc1: 'Splits files with',
+          emptyHeroDesc2: 'into up to 16 parallel connections via',
+          emptyHeroDesc3: 'with instant pause, resume, and live telemetry right inside Chrome.',
+          emptyBtnAdd: 'Add Download URL',
+          emptyBtnDemo: 'Simulation Mode (Demo - 50 MB)',
+          emptyTestPrompt: 'Or test real segmented downloading instantly with CORS-ready files:',
+          testChipImage: 'HD Panorama Photo (~2.4 MB)',
+          testChipThree: 'Three.js Library (~650 KB)',
+          testChipChart: 'Chart.js Library (~205 KB)',
+          thFilename: 'File Name',
+          thSize: 'Size',
+          thProgress: 'Progress',
+          thSpeed: 'Speed',
+          thEta: 'Time Left',
+          thConns: 'Connections',
+          thStatus: 'Status & Action',
+          filteredEmpty: 'No downloads match your current filter or search query.',
+          inspectorDefaultTitle: 'Selected Download Details',
+          btnCopyUrl: 'Copy URL',
+          inspectorEmpty: 'Select any download above to inspect its segment map, per-connection progress, and live speed chart.',
+          corsTitle: 'Direct browser access blocked by this server (CORS Policy)',
+          corsDesc1: 'You can download this file directly via Chrome\'s native manager, or configure a custom',
+          corsDesc2: 'in Settings to enable multi-connection segmented downloading.',
+          btnCorsChrome: 'Direct Chrome Download',
+          btnCorsProxySettings: 'Proxy Settings',
+          corsFaqQuestion: 'Why does CORS happen & how do I enable a Proxy?',
+          corsFaqAns1: 'Chrome enforces security rules preventing web pages from reading raw bytes from external servers unless the server sends an',
+          corsFaqAns2: 'header. You can bypass this by routing requests through your own proxy (such as a free Cloudflare Worker) in Settings.',
+          statTotalSize: 'Total Size',
+          statDownloaded: 'Downloaded',
+          statSpeed: 'Transfer Rate',
+          statEta: 'Time Left',
+          statResume: 'Resumable',
+          statStatus: 'Status',
+          labelUrlColon: 'URL:',
+          segmentedMapLabel: 'File Segment Map (Parallel Streams)',
+          chartTitle: 'Live Speed Graph (Last 30s)',
+          chartPeak: 'Peak: {speed}',
+          connectionsGridTitle: 'Individual Connections',
+          chunksSummary: '{done} / {total} segments done',
+          connTooltip: 'Connection #{idx}: {pct}%',
+          modalAddTitle: 'Add New Download URL',
+          labelDirectUrl: 'Direct File URL (HTTP / HTTPS)',
+          btnPasteClipboard: 'Paste URL',
+          labelCustomFilename: 'Custom File Name',
+          labelCustomFilenameHint: '(Optional — auto-detected if left blank)',
+          placeholderCustomFilename: 'e.g., my-archive.zip',
+          labelParallelConns: 'Parallel Connections (Segments)',
+          sliderMinConn: '1 Conn',
+          sliderRecConn: '8 Conns (Recommended)',
+          sliderMaxConn: '16 Conns',
+          modalTestChipsLabel: 'Ready-to-use CORS test files:',
+          modalChipImage: 'HD Panorama (~2.4 MB)',
+          modalBtnDemo: 'Run 50 MB Demo Simulation',
+          btnCancelModal: 'Cancel',
+          btnStartDownloadNow: 'Start Download Now',
+          modalSettingsTitle: 'WebIDM Settings',
+          labelDefaultConns: 'Default Parallel Connections',
+          labelSpeedLimit: 'Download Speed Limit (KB/s)',
+          labelSpeedLimitHint: '(0 = Unlimited)',
+          labelCorsProxy: 'Custom CORS Proxy URL',
+          labelOptional: '(Optional)',
+          corsProxyHelp: 'Leave blank for direct connections. When set, target URLs are appended to your proxy prefix so external servers without CORS headers can be downloaded in parallel.',
+          dangerHistoryTitle: 'Saved Download History',
+          dangerHistoryDesc: 'Remove all completed, paused, and cancelled items from the list',
+          btnClearHistory: 'Clear History',
+          btnConfirmClearHistory: 'Confirm Final Clear?',
+          btnCloseModal: 'Close',
+          btnSaveSettings: 'Save Settings',
+          unknownSize: 'Unknown',
+          probingFilename: 'Probing...',
+          statusProbing: 'Probing...',
+          statusDownloading: 'Downloading',
+          statusPaused: 'Paused',
+          statusCompleted: 'Completed',
+          statusError: 'Failed',
+          statusCorsError: 'CORS Blocked',
+          statusCancelled: 'Cancelled',
+          resumeYes: 'Yes (Range Supported)',
+          resumeNo: 'No (Single Stream)',
+          badgeSim: 'Demo',
+          actionSaveReport: 'Save Report',
+          actionSaveFile: 'Save File',
+          actionRestart: 'Redownload',
+          actionChrome: 'Chrome Download',
+          errCorsMsg: 'Browser blocked direct access due to CORS policy or unreachable server',
+          errHttpMsg: 'Server responded with HTTP {code}',
+          errGenericMsg: 'Unexpected network connection error',
+          toastCopied: 'URL copied to clipboard',
+          toastCopyFail: 'Could not copy URL automatically',
+          toastRangeUnsupported: 'This server does not support HTTP Range requests; pause/resume is unavailable for this file.',
+          toastCorsBlocked: '"{name}" was blocked by CORS — use Direct Chrome Download instead',
+          toastDownloadFailedName: 'Failed to download "{name}": {err}',
+          toastDownloadFailed: 'Download failed: {err}',
+          toastSimComplete: 'Simulation ({name}) completed! Click "Save Report" to download receipt.',
+          toastRealComplete: '"{name}" completed! Saving via Chrome...',
+          toastPrevSession: 'This item is from an earlier session; click "Redownload" to fetch it again.',
+          toastChromeDirect: 'Passed URL to Chrome\'s native download manager',
+          toastInvalidUrl: 'Please enter a valid URL starting with http:// or https://',
+          toastSimStart: 'Started 50 MB simulation ({conns})',
+          toastPasted: 'Pasted URL from clipboard',
+          toastPasteShortcut: 'Press Ctrl+V inside the URL field to paste',
+          toastStoppedAll: 'Stopped {count} active download(s)',
+          toastNoActiveToStop: 'No active downloads running',
+          toastDeleted: 'Download removed from queue',
+          toastClearedFinished: 'Cleared {count} finished item(s)',
+          toastNothingToClear: 'No completed or cancelled items to clear',
+          toastSettingsSaved: 'Settings saved successfully',
+          toastHistoryCleared: 'Download history cleared completely',
+          demoReportTitle: 'WebIDM - Simulation Completion Receipt',
+          demoReportFile: 'Simulated File',
+          demoReportSize: 'Simulated Size',
+          demoReportConns: 'Parallel Connections',
+          demoReportDate: 'Completed At',
+          demoReportNote: 'This lightweight receipt was generated instead of 50 MB of empty bytes to preserve browser memory.'
+        }
+      };
+
+      /* ================================================================
+       * 2. APPLICATION STATE & PERSISTENCE
+       * ================================================================ */
+      const state = {
+        lang: 'ar',
+        mobileSidebarOpen: false,
+        tasks: [],
+        selectedTaskId: null,
+        filterType: 'status', // 'status' | 'category'
+        filterValue: 'all',
+        searchQuery: '',
+        inspectorCollapsed: false,
+        settings: {
+          defaultConnections: 8,
+          speedLimitKB: 0,
+          corsProxy: ''
+        }
+      };
+
+      function t(key, vars = {}) {
+        const dict = I18N[state.lang] || I18N.ar;
+        let str = dict[key] !== undefined ? dict[key] : (I18N.ar[key] || key);
+        for (const [k, v] of Object.entries(vars)) {
+          str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+        }
+        return str;
+      }
+
+      function isRtl() {
+        return state.lang === 'ar';
+      }
+
+      function formatConnectionsCount(n) {
+        const count = Number(n) || 0;
+        if (state.lang === 'en') {
+          return count === 1 ? '1 connection' : `${count} connections`;
+        }
+        if (count === 0) return '0 اتصال';
+        if (count === 1) return 'اتصال واحد';
+        if (count === 2) return 'اتصالان';
+        if (count >= 3 && count <= 10) return `${count} اتصالات`;
+        return `${count} اتصالاً`;
+      }
+
+      function getStatusLabel(status) {
+        const map = {
+          probing: 'statusProbing',
+          downloading: 'statusDownloading',
+          paused: 'statusPaused',
+          completed: 'statusCompleted',
+          error: 'statusError',
+          cors_error: 'statusCorsError',
+          cancelled: 'statusCancelled'
+        };
+        return t(map[status] || 'statusPaused');
+      }
+
+      function getCategoryLabel(val) {
+        const map = {
+          all: 'catAll',
+          active: 'catActive',
+          completed: 'catCompleted',
+          paused: 'catPaused',
+          compressed: 'catCompressed',
+          documents: 'catDocuments',
+          media: 'catMedia',
+          programs: 'catPrograms',
+          other: 'catOther'
+        };
+        return t(map[val] || 'catAll');
+      }
+
+      function formatBytes(bytes) {
+        if (bytes === null || bytes === undefined || isNaN(bytes) || bytes < 0) return t('unknownSize');
+        if (bytes === 0) return '0 B';
+        const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        let i = 0;
+        let val = bytes;
+        while (val >= 1024 && i < units.length - 1) {
+          val /= 1024;
+          i++;
+        }
+        return `${val.toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
+      }
+
+      function formatSpeed(bytesPerSec) {
+        if (!bytesPerSec || bytesPerSec <= 0) return '0 KB/s';
+        return `${formatBytes(bytesPerSec)}/s`;
+      }
+
+      function formatETA(seconds) {
+        if (seconds === null || seconds === undefined || !isFinite(seconds) || seconds < 0) return '--';
+        const s = Math.ceil(seconds);
+        if (state.lang === 'en') {
+          if (s < 60) return `${s}s`;
+          const m = Math.floor(s / 60);
+          const remS = s % 60;
+          if (m < 60) return `${m}m ${remS}s`;
+          const h = Math.floor(m / 60);
+          return `${h}h ${m % 60}m`;
+        }
+        if (s < 60) return `${s} ث`;
+        const m = Math.floor(s / 60);
+        const remS = s % 60;
+        if (m < 60) return `${m} د ${remS} ث`;
+        const h = Math.floor(m / 60);
+        const remM = m % 60;
+        return `${h} س ${remM} د`;
+      }
+
+      function detectCategory(filename) {
+        if (!filename) return 'other';
+        const clean = filename.split('?')[0].split('#')[0];
+        const parts = clean.split('.');
+        if (parts.length < 2) return 'other';
+        const ext = parts.pop().toLowerCase();
+        for (const [cat, exts] of Object.entries(CATEGORY_EXTS)) {
+          if (exts.includes(ext)) return cat;
+        }
+        return 'other';
+      }
+
+      function sanitizeFilename(name) {
+        if (!name) return 'downloaded_file';
+        return name.replace(/[\\/*?:"<>|]/g, '_').trim() || 'downloaded_file';
+      }
+
+      function extractFilenameFromHeadersOrUrl(headers, finalUrl, fallbackUrl, mimeType = '') {
+        let extracted = '';
+        try {
+          const cd = headers ? (headers.get('content-disposition') || '') : '';
+          const utfMatch = cd.match(/filename\*\s*=\s*(?:UTF-8''|utf-8'')([^;\r\n]+)/i);
+          if (utfMatch && utfMatch[1]) {
+            extracted = sanitizeFilename(decodeURIComponent(utfMatch[1].replace(/['"]/g, '')));
+          } else {
+            const stdMatch = cd.match(/filename\s*=\s*"?([^";\r\n]+)"?/i);
+            if (stdMatch && stdMatch[1]) {
+              extracted = sanitizeFilename(decodeURIComponent(stdMatch[1]));
+            }
+          }
+        } catch (_) {}
+
+        if (!extracted) {
+          try {
+            const u = new URL(finalUrl || fallbackUrl);
+            const segments = u.pathname.split('/').filter(Boolean);
+            if (segments.length > 0) {
+              extracted = sanitizeFilename(decodeURIComponent(segments[segments.length - 1]));
+            }
+          } catch (_) {}
+        }
+
+        if (!extracted) extracted = 'downloaded_file';
+
+        // Append extension from Content-Type if filename lacks one
+        if (!extracted.includes('.') && mimeType) {
+          const baseMime = mimeType.split(';')[0].trim().toLowerCase();
+          if (MIME_TO_EXT[baseMime]) {
+            extracted = `${extracted}.${MIME_TO_EXT[baseMime]}`;
+          }
+        }
+        return extracted;
+      }
+
+      function buildEffectiveUrl(rawUrl, proxyPrefix) {
+        const prefix = (proxyPrefix || '').trim();
+        if (!prefix) return rawUrl;
+        if (prefix.endsWith('=') || prefix.endsWith('?')) {
+          return `${prefix}${encodeURIComponent(rawUrl)}`;
+        }
+        return `${prefix.replace(/\/$/, '')}/${rawUrl}`;
+      }
+
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_SETTINGS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.settings.defaultConnections = Math.min(16, Math.max(1, Number(parsed.defaultConnections) || 8));
+            state.settings.speedLimitKB = Math.max(0, Number(parsed.speedLimitKB) || 0);
+            state.settings.corsProxy = typeof parsed.corsProxy === 'string' ? parsed.corsProxy.trim() : '';
+          }
+        } catch (_) {}
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(state.settings));
+        } catch (_) {}
+        updateSpeedLimitBadge();
+      }
+
+      function persistHistory() {
+        try {
+          const serializable = state.tasks.map((tItem) => ({
+            id: tItem.id,
+            url: tItem.url,
+            filename: tItem.filename,
+            hasResolvedFilename: tItem.hasResolvedFilename,
+            category: tItem.category,
+            totalSize: tItem.totalSize,
+            downloaded: tItem.status === 'completed' ? (tItem.totalSize || tItem.downloaded) : tItem.downloaded,
+            supportsRange: tItem.supportsRange,
+            numConnections: tItem.numConnections,
+            status: tItem.status === 'downloading' || tItem.status === 'probing' ? 'paused' : tItem.status,
+            errorCode: tItem.errorCode,
+            errorDetail: tItem.errorDetail,
+            errorMessage: tItem.errorMessage,
+            isSimulated: tItem.isSimulated,
+            createdAt: tItem.createdAt,
+            fromPreviousSession: true
+          }));
+          localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(serializable.slice(0, 60)));
+        } catch (_) {}
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
+          if (!raw) return;
+          const items = JSON.parse(raw);
+          if (!Array.isArray(items)) return;
+          for (const item of items) {
+            const task = new DownloadTask({
+              id: item.id,
+              url: item.url,
+              customFilename: item.filename,
+              numConnections: item.numConnections || 8,
+              isSimulated: Boolean(item.isSimulated),
+              restored: item
+            });
+            state.tasks.push(task);
+          }
+        } catch (_) {}
+      }
+
+      /* ================================================================
+       * 3. LANGUAGE & DIRECTIONAL LAYOUT CONTROLLER
+       * ================================================================ */
+      function initLang() {
+        let saved = null;
+        try { saved = localStorage.getItem(STORAGE_LANG_KEY); } catch (_) {}
+        state.lang = saved === 'en' ? 'en' : 'ar';
+        applyLanguageToDOM();
+      }
+
+      function setLanguage(lang) {
+        state.lang = lang === 'en' ? 'en' : 'ar';
+        try {
+          localStorage.setItem(STORAGE_LANG_KEY, state.lang);
+        } catch (_) {}
+        applyLanguageToDOM();
+        updateSpeedLimitBadge();
+        renderAll();
+      }
+
+      function syncSidebarPositionClasses() {
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (!sidebar) return;
+
+        if (isRtl()) {
+          sidebar.classList.add('right-0', 'border-l');
+          sidebar.classList.remove('left-0', 'border-r');
+          if (state.mobileSidebarOpen) {
+            sidebar.classList.remove('translate-x-full', '-translate-x-full');
+          } else {
+            sidebar.classList.add('translate-x-full');
+            sidebar.classList.remove('-translate-x-full');
+          }
+        } else {
+          sidebar.classList.add('left-0', 'border-r');
+          sidebar.classList.remove('right-0', 'border-l');
+          if (state.mobileSidebarOpen) {
+            sidebar.classList.remove('translate-x-full', '-translate-x-full');
+          } else {
+            sidebar.classList.add('-translate-x-full');
+            sidebar.classList.remove('translate-x-full');
+          }
+        }
+
+        if (backdrop) {
+          backdrop.classList.toggle('hidden', !state.mobileSidebarOpen);
+        }
+      }
+
+      function applyLanguageToDOM() {
+        const rtl = isRtl();
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+        document.title = t('pageTitle');
+
+        // Toggle label on header button shows the target language
+        const langLabel = document.getElementById('lang-toggle-label');
+        if (langLabel) {
+          langLabel.textContent = rtl ? 'EN' : 'عربي';
+        }
+
+        // Static text nodes
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (key === 'btnClearHistory' && el.dataset.confirmStep === '1') {
+            el.textContent = t('btnConfirmClearHistory');
+          } else {
+            el.textContent = t(key);
+          }
+        });
+
+        // Placeholders
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+        });
+
+        // Titles / Tooltips
+        document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+          el.setAttribute('title', t(el.getAttribute('data-i18n-title')));
+        });
+
+        // Aria labels
+        document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+          el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+        });
+
+        // Search icon & input padding flip
+        const searchIcon = document.getElementById('search-icon');
+        const searchInput = document.getElementById('search-input');
+        if (searchIcon && searchInput) {
+          searchIcon.classList.toggle('right-3', rtl);
+          searchIcon.classList.toggle('left-3', !rtl);
+          searchInput.classList.toggle('pr-9', rtl);
+          searchInput.classList.toggle('pl-3', rtl);
+          searchInput.classList.toggle('pl-9', !rtl);
+          searchInput.classList.toggle('pr-3', !rtl);
+        }
+
+        // Table text alignment
+        const table = document.getElementById('downloads-table');
+        if (table) {
+          table.classList.toggle('text-right', rtl);
+          table.classList.toggle('text-left', !rtl);
+        }
+
+        // Toast container opposite sidebar
+        const toastContainer = document.getElementById('toast-container');
+        if (toastContainer) {
+          toastContainer.classList.toggle('left-4', rtl);
+          toastContainer.classList.toggle('right-4', !rtl);
+        }
+
+        // Bandwidth bar gradient direction
+        const bwBar = document.getElementById('bandwidth-bar');
+        if (bwBar) {
+          bwBar.classList.toggle('bg-gradient-to-l', rtl);
+          bwBar.classList.toggle('bg-gradient-to-r', !rtl);
+        }
+
+        // Add URL modal slider current value text
+        const connsSlider = document.getElementById('input-connections');
+        const connsValLabel = document.getElementById('label-connections-val');
+        if (connsSlider && connsValLabel) {
+          connsValLabel.textContent = formatConnectionsCount(connsSlider.value);
+        }
+
+        syncSidebarPositionClasses();
+      }
+
+      /* ================================================================
+       * 4. TOAST NOTIFICATIONS & CLIPBOARD HELPER
+       * ================================================================ */
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const colors = {
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          error: 'bg-rose-600 text-white border-rose-500',
+          warning: 'bg-amber-600 text-white border-amber-500',
+          info: 'bg-slate-800 dark:bg-slate-800 text-white border-slate-700'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-bold flex items-center justify-between gap-3 transition-all duration-300 opacity-0 translate-y-2 ${colors[type] || colors.info}`;
+        toast.innerHTML = `<span class="leading-snug">${escapeHtml(message)}</span><button type="button" class="opacity-75 hover:opacity-100 shrink-0 text-base leading-none">&times;</button>`;
+        toast.querySelector('button').addEventListener('click', () => removeToast(toast));
+        container.appendChild(toast);
+        requestAnimationFrame(() => {
+          toast.classList.remove('opacity-0', 'translate-y-2');
+        });
+        setTimeout(() => removeToast(toast), 4200);
+      }
+
+      function removeToast(toast) {
+        if (!toast || !toast.parentNode) return;
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 250);
+      }
+
+      async function copyTextToClipboard(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast(t('toastCopied'), 'success');
+            return;
+          }
+        } catch (_) {}
+
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(ok ? t('toastCopied') : t('toastCopyFail'), ok ? 'success' : 'warning');
+        } catch (_) {
+          showToast(t('toastCopyFail'), 'warning');
+        }
+      }
+
+      /* ================================================================
+       * 5. MULTI-CONNECTION DOWNLOAD ENGINE (REAL + SIMULATED)
+       * ================================================================ */
+      class DownloadTask {
+        constructor({ id, url, customFilename = '', numConnections = 8, isSimulated = false, restored = null }) {
+          this.id = id || `task_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          this.url = (url || '').trim();
+          this.customFilename = (customFilename || '').trim();
+          this.numConnections = Math.min(16, Math.max(1, Number(numConnections) || 8));
+          this.isSimulated = Boolean(isSimulated);
+
+          this.hasResolvedFilename = Boolean(this.customFilename || isSimulated);
+          this.filename = this.customFilename || (isSimulated ? 'WebIDM_Demo_Package_50MB.zip' : extractFilenameFromHeadersOrUrl(null, this.url, this.url));
+          this.category = detectCategory(this.filename);
+          this.totalSize = 0;
+          this.downloaded = 0;
+          this.supportsRange = false;
+          this.status = 'probing';
+          this.errorCode = ''; // 'cors' | 'http' | 'generic' | ''
+          this.errorDetail = '';
+          this.errorMessage = '';
+          this.mimeType = 'application/octet-stream';
+
+          this.speed = 0;
+          this.eta = null;
+          this.speedHistory = new Array(30).fill(0);
+          this.createdAt = Date.now();
+          this.fromPreviousSession = false;
+
+          this.chunks = [];
+          this.blobUrl = null;
+          this.singleController = null;
+          this.probeController = null;
+          this.runToken = 0;
+
+          this._lastSpeedSampleBytes = 0;
+          this._lastSpeedSampleTime = performance.now();
+          this._probeKnownZero = false;
+          // True when the server compresses the body (gzip / br / deflate / zstd).
+          // fetch() decodes it, so Content-Length and byte ranges describe the
+          // encoded bytes, not the file we receive.
+          this._contentEncoded = false;
+
+          if (restored) {
+            const legacyProbingNames = ['جاري الفحص...', 'Probing...'];
+            const restoredName = restored.filename || '';
+            this.hasResolvedFilename = restored.hasResolvedFilename !== undefined
+              ? Boolean(restored.hasResolvedFilename)
+              : Boolean(restoredName && !legacyProbingNames.includes(restoredName));
+            this.filename = this.hasResolvedFilename
+              ? restoredName
+              : extractFilenameFromHeadersOrUrl(null, this.url, this.url);
+            this.category = restored.category || detectCategory(this.filename);
+            this.totalSize = restored.totalSize || 0;
+            this.downloaded = restored.downloaded || 0;
+            this.supportsRange = Boolean(restored.supportsRange);
+            this.status = restored.status || 'paused';
+            this.errorCode = restored.errorCode || (this.status === 'cors_error' ? 'cors' : '');
+            this.errorDetail = restored.errorDetail || '';
+            this.errorMessage = restored.errorMessage || '';
+            this.createdAt = restored.createdAt || Date.now();
+            this.fromPreviousSession = true;
+            if (this.status === 'completed' && this.totalSize > 0) {
+              this._initDisplayChunksForCompleted();
+            }
+          }
+        }
+
+        getDisplayName() {
+          if (!this.hasResolvedFilename && this.status === 'probing') {
+            return t('probingFilename');
+          }
+          return this.filename || 'downloaded_file';
+        }
+
+        getLocalizedError() {
+          if (this.errorCode === 'cors') return t('errCorsMsg');
+          if (this.errorCode === 'http') return t('errHttpMsg', { code: this.errorDetail });
+          if (this.errorCode === 'generic') return this.errorDetail || t('errGenericMsg');
+          return this.errorMessage || '';
+        }
+
+        _initDisplayChunksForCompleted() {
+          const count = this.supportsRange ? this.numConnections : 1;
+          const partSize = Math.floor(this.totalSize / count);
+          this.chunks = [];
+          for (let i = 0; i < count; i++) {
+            const start = i * partSize;
+            const end = i === count - 1 ? this.totalSize - 1 : start + partSize - 1;
+            const len = Math.max(0, end - start + 1);
+            this.chunks.push({
+              index: i,
+              start,
+              end,
+              current: end + 1,
+              downloaded: len,
+              _lastSampleBytes: len,
+              status: 'done',
+              speed: 0,
+              parts: [],
+              controller: null
+            });
+          }
+        }
+
+        getProgressPercent() {
+          if (this.status === 'completed') return 100;
+          if (this.totalSize <= 0) return 0;
+          return Math.min(100, (this.downloaded / this.totalSize) * 100);
+        }
+
+        getActiveConnectionCount() {
+          if (this.status !== 'downloading') return 0;
+          if (this.chunks.length === 0) return 1;
+          return this.chunks.filter((c) => c.status === 'active').length;
+        }
+
+        async start() {
+          this.runToken++;
+          const token = this.runToken;
+          this.fromPreviousSession = false;
+          this.errorCode = '';
+          this.errorDetail = '';
+          this.errorMessage = '';
+
+          if (this.blobUrl) {
+            URL.revokeObjectURL(this.blobUrl);
+            this.blobUrl = null;
+          }
+
+          if (this.isSimulated) {
+            this._startSimulation(token);
+            return;
+          }
+
+          this.status = 'probing';
+          this.downloaded = 0;
+          this.totalSize = 0;
+          this.chunks = [];
+          this._lastSpeedSampleBytes = 0;
+          this._lastSpeedSampleTime = performance.now();
+          renderAll();
+
+          let fallbackToSimpleGet = false;
+          try {
+            await this._probeServer(token);
+          } catch (err) {
+            if (token !== this.runToken) return;
+            if (err && err.name === 'AbortError') return;
+            // If Range/HEAD preflight was rejected (e.g. 405 or CORS preflight), try a plain simple GET before failing
+            const msg = String((err && err.message) || '');
+            if (err instanceof TypeError || msg === 'HTTP_405' || msg === 'HTTP_501') {
+              fallbackToSimpleGet = true;
+            } else {
+              this._handleNetworkError(err);
+              return;
+            }
+          }
+
+          if (token !== this.runToken) return;
+
+          if (fallbackToSimpleGet) {
+            this._launchSingleStreamWorker(token);
+            return;
+          }
+
+          // Known zero-byte file
+          if (this.totalSize === 0 && this.supportsRange === false && this._probeKnownZero) {
+            this._finishWithBlob(new Blob([], { type: this.mimeType }));
+            return;
+          }
+
+          if (this.supportsRange && this.totalSize > 0) {
+            this._prepareSegments();
+            this._launchMultiConnectionWorkers(token);
+          } else {
+            this._launchSingleStreamWorker(token);
+          }
+        }
+
+        async _probeServer(token) {
+          const targetUrl = buildEffectiveUrl(this.url, state.settings.corsProxy);
+          this.probeController = new AbortController();
+          this._probeKnownZero = false;
+          this._contentEncoded = false;
+
+          let resp;
+          try {
+            resp = await fetch(targetUrl, {
+              method: 'GET',
+              headers: { 'Range': 'bytes=0-0' },
+              mode: 'cors',
+              signal: this.probeController.signal
+            });
+          } catch (firstErr) {
+            if (firstErr && firstErr.name === 'AbortError') throw firstErr;
+            resp = await fetch(targetUrl, {
+              method: 'HEAD',
+              mode: 'cors',
+              signal: this.probeController.signal
+            });
+          }
+
+          if (token !== this.runToken) {
+            try { resp.body && resp.body.cancel(); } catch (_) {}
+            return;
+          }
+
+          if (resp.type === 'opaque') {
+            throw new TypeError('CORS_OPAQUE');
+          }
+
+          if (resp.status === 416) {
+            try { resp.body && resp.body.cancel(); } catch (_) {}
+            resp = await fetch(targetUrl, {
+              method: 'HEAD',
+              mode: 'cors',
+              signal: this.probeController.signal
+            });
+          }
+
+          if (!resp.ok && resp.status !== 206) {
+            try { resp.body && resp.body.cancel(); } catch (_) {}
+            throw new Error(`HTTP_${resp.status}`);
+          }
+
+          try { if (resp.body) await resp.body.cancel(); } catch (_) {}
+
+          const contentEncoding = (resp.headers.get('content-encoding') || '').trim().toLowerCase();
+          this._contentEncoded = Boolean(contentEncoding && contentEncoding !== 'identity');
+
+          this.mimeType = resp.headers.get('content-type') || 'application/octet-stream';
+          if (!this.customFilename) {
+            this.filename = extractFilenameFromHeadersOrUrl(resp.headers, resp.url, this.url, this.mimeType);
+          } else {
+            this.filename = sanitizeFilename(this.customFilename);
+          }
+          this.hasResolvedFilename = true;
+          this.category = detectCategory(this.filename);
+
+          if (this._contentEncoded) {
+            // Compressed body: the advertised length and any byte ranges cover the
+            // encoded bytes while fetch gives us the decoded ones. Take the single
+            // unsized stream and let the real byte count set the size at the end.
+            this.totalSize = 0;
+            this.supportsRange = false;
+          } else if (resp.status === 206) {
+            const contentRange = resp.headers.get('content-range') || '';
+            const match = contentRange.match(/\/(\d+)$/);
+            if (match) {
+              this.totalSize = parseInt(match[1], 10);
+              this.supportsRange = this.totalSize > 0;
+            } else {
+              // Server returned 206 (supports Range!), but Content-Range header may be hidden by CORS Expose-Headers.
+              // Perform a lightweight HEAD request to read CORS-safelisted Content-Length!
+              this.supportsRange = true;
+              try {
+                const headResp = await fetch(targetUrl, {
+                  method: 'HEAD',
+                  mode: 'cors',
+                  signal: this.probeController.signal
+                });
+                if (token !== this.runToken) return;
+                if (headResp.ok) {
+                  const headCl = headResp.headers.get('content-length');
+                  if (headCl && /^\d+$/.test(headCl.trim())) {
+                    this.totalSize = parseInt(headCl.trim(), 10);
+                  }
+                }
+              } catch (_) {}
+              if (this.totalSize <= 0) {
+                this.supportsRange = false;
+              }
+            }
+          } else {
+            const cl = resp.headers.get('content-length');
+            if (cl !== null && /^\d+$/.test(cl.trim())) {
+              this.totalSize = parseInt(cl.trim(), 10);
+              if (this.totalSize === 0) {
+                this._probeKnownZero = true;
+              }
+            } else {
+              this.totalSize = 0;
+            }
+            const acceptRanges = (resp.headers.get('accept-ranges') || '').toLowerCase();
+            this.supportsRange = acceptRanges === 'bytes' && this.totalSize > 0;
+          }
+        }
+
+        _prepareSegments() {
+          const conns = Math.min(this.numConnections, Math.max(1, this.totalSize));
+          const partSize = Math.floor(this.totalSize / conns);
+          this.chunks = [];
+          for (let i = 0; i < conns; i++) {
+            const start = i * partSize;
+            const end = i === conns - 1 ? this.totalSize - 1 : start + partSize - 1;
+            this.chunks.push({
+              index: i,
+              start,
+              end,
+              current: start,
+              downloaded: 0,
+              _lastSampleBytes: 0,
+              status: 'pending',
+              speed: 0,
+              parts: [],
+              controller: null
+            });
+          }
+        }
+
+        async _launchMultiConnectionWorkers(token) {
+          this.status = 'downloading';
+          this.downloaded = this.chunks.reduce((sum, c) => sum + c.downloaded, 0);
+          this._lastSpeedSampleBytes = this.downloaded;
+          this._lastSpeedSampleTime = performance.now();
+          renderAll();
+
+          const pendingChunks = this.chunks.filter((c) => c.current <= c.end);
+          const promises = pendingChunks.map((chunk) => this._downloadChunk(chunk, token));
+
+          await Promise.all(promises);
+
+          if (token !== this.runToken) return;
+          if (this.status !== 'downloading') return;
+
+          const allDone = this.chunks.every((c) => c.current > c.end);
+          if (allDone) {
+            const orderedParts = [];
+            for (const c of this.chunks) {
+              for (const piece of c.parts) {
+                orderedParts.push(piece);
+              }
+            }
+            const blob = new Blob(orderedParts, { type: this.mimeType });
+            for (const c of this.chunks) {
+              c.parts = [];
+              c.status = 'done';
+              c.speed = 0;
+            }
+            this._finishWithBlob(blob);
+          }
+        }
+
+        async _downloadChunk(chunk, token) {
+          const targetUrl = buildEffectiveUrl(this.url, state.settings.corsProxy);
+          chunk.controller = new AbortController();
+          chunk.status = 'active';
+
+          try {
+            const resp = await fetch(targetUrl, {
+              method: 'GET',
+              headers: { 'Range': `bytes=${chunk.current}-${chunk.end}` },
+              mode: 'cors',
+              signal: chunk.controller.signal
+            });
+
+            if (token !== this.runToken) return;
+
+            if (!resp.ok && resp.status !== 206) {
+              throw new Error(`HTTP_${resp.status}`);
+            }
+
+            // If server ignored Range and returned full 200 stream, switch cleanly with a fresh runToken
+            if (resp.status === 200 && this.chunks.length > 1) {
+              try { resp.body && resp.body.cancel(); } catch (_) {}
+              if (chunk.index === 0) {
+                this.runToken++;
+                const nextToken = this.runToken;
+                this._abortAllChunkControllers();
+                this.supportsRange = false;
+                this.chunks = [];
+                this.downloaded = 0;
+                this._launchSingleStreamWorker(nextToken);
+              }
+              return;
+            }
+
+            if (!resp.body) {
+              const buf = new Uint8Array(await resp.arrayBuffer());
+              if (token !== this.runToken) return;
+              const remaining = (chunk.end - chunk.current) + 1;
+              const slice = buf.length > remaining ? buf.subarray(0, remaining) : buf;
+              chunk.parts.push(slice);
+              chunk.current += slice.length;
+              chunk.downloaded += slice.length;
+              this.downloaded += slice.length;
+              chunk.status = 'done';
+              chunk.speed = 0;
+              return;
+            }
+
+            const reader = resp.body.getReader();
+            let lastThrottleTime = performance.now();
+
+            while (true) {
+              const { done, value } = await reader.read();
+              if (token !== this.runToken) {
+                try { reader.cancel(); } catch (_) {}
+                return;
+              }
+              if (done) break;
+              if (!value || value.length === 0) continue;
+
+              const remaining = (chunk.end - chunk.current) + 1;
+              if (remaining <= 0) {
+                try { reader.cancel(); } catch (_) {}
+                break;
+              }
+
+              const data = value.length > remaining ? value.subarray(0, remaining) : value;
+              chunk.parts.push(data);
+              chunk.current += data.length;
+              chunk.downloaded += data.length;
+              this.downloaded += data.length;
+
+              await this._applySpeedThrottle(data.length, lastThrottleTime, token);
+              lastThrottleTime = performance.now();
+
+              if (chunk.current > chunk.end) {
+                try { reader.cancel(); } catch (_) {}
+                break;
+              }
+            }
+
+            if (token === this.runToken && chunk.current > chunk.end) {
+              chunk.status = 'done';
+              chunk.speed = 0;
+            }
+          } catch (err) {
+            if (token !== this.runToken) return;
+            if (err && err.name === 'AbortError') {
+              if (this.status === 'paused') chunk.status = 'paused';
+              chunk.speed = 0;
+              return;
+            }
+            chunk.status = 'error';
+            chunk.speed = 0;
+            this._abortAllChunkControllers();
+            this._handleNetworkError(err);
+          }
+        }
+
+        async _launchSingleStreamWorker(token) {
+          this.status = 'downloading';
+          this.supportsRange = false;
+          this.downloaded = 0;
+          this.chunks = [{
+            index: 0,
+            start: 0,
+            end: Math.max(0, this.totalSize - 1),
+            current: 0,
+            downloaded: 0,
+            _lastSampleBytes: 0,
+            status: 'active',
+            speed: 0,
+            parts: [],
+            controller: null
+          }];
+          this._lastSpeedSampleBytes = 0;
+          this._lastSpeedSampleTime = performance.now();
+          renderAll();
+
+          const targetUrl = buildEffectiveUrl(this.url, state.settings.corsProxy);
+          this.singleController = new AbortController();
+          const chunk = this.chunks[0];
+          chunk.controller = this.singleController;
+
+          try {
+            const resp = await fetch(targetUrl, {
+              method: 'GET',
+              mode: 'cors',
+              signal: this.singleController.signal
+            });
+
+            if (token !== this.runToken) return;
+            if (resp.type === 'opaque') throw new TypeError('CORS_OPAQUE');
+            if (!resp.ok) throw new Error(`HTTP_${resp.status}`);
+
+            this.mimeType = resp.headers.get('content-type') || this.mimeType;
+            if (!this.hasResolvedFilename) {
+              this.filename = this.customFilename
+                ? sanitizeFilename(this.customFilename)
+                : extractFilenameFromHeadersOrUrl(resp.headers, resp.url, this.url, this.mimeType);
+              this.hasResolvedFilename = true;
+              this.category = detectCategory(this.filename);
+            }
+
+            const streamEncoding = (resp.headers.get('content-encoding') || '').trim().toLowerCase();
+            if (streamEncoding && streamEncoding !== 'identity') this._contentEncoded = true;
+
+            if (!this.totalSize && !this._contentEncoded) {
+              const cl = resp.headers.get('content-length');
+              if (cl && /^\d+$/.test(cl.trim())) {
+                this.totalSize = parseInt(cl.trim(), 10);
+                chunk.end = Math.max(0, this.totalSize - 1);
+              }
+            }
+
+            if (!resp.body) {
+              const buf = new Uint8Array(await resp.arrayBuffer());
+              if (token !== this.runToken) return;
+              chunk.parts.push(buf);
+              chunk.downloaded = buf.length;
+              this.downloaded = buf.length;
+              this.totalSize = this.totalSize || buf.length;
+            } else {
+              const reader = resp.body.getReader();
+              let lastThrottleTime = performance.now();
+
+              while (true) {
+                const { done, value } = await reader.read();
+                if (token !== this.runToken) {
+                  try { reader.cancel(); } catch (_) {}
+                  return;
+                }
+                if (done) break;
+                if (!value || value.length === 0) continue;
+
+                chunk.parts.push(value);
+                chunk.current += value.length;
+                chunk.downloaded += value.length;
+                this.downloaded += value.length;
+
+                await this._applySpeedThrottle(value.length, lastThrottleTime, token);
+                lastThrottleTime = performance.now();
+              }
+            }
+
+            if (token !== this.runToken) return;
+            if (this.totalSize === 0) {
+              this.totalSize = this.downloaded;
+              chunk.end = Math.max(0, this.totalSize - 1);
+            }
+
+            const blob = new Blob(chunk.parts, { type: this.mimeType });
+            chunk.parts = [];
+            chunk.status = 'done';
+            chunk.speed = 0;
+            this._finishWithBlob(blob);
+          } catch (err) {
+            if (token !== this.runToken) return;
+            if (err && err.name === 'AbortError') return;
+            chunk.status = 'error';
+            chunk.speed = 0;
+            this._handleNetworkError(err);
+          }
+        }
+
+        async _applySpeedThrottle(chunkBytes, lastTime, token) {
+          const limitKB = state.settings.speedLimitKB;
+          if (!limitKB || limitKB <= 0) return;
+
+          const activeTasks = Math.max(1, state.tasks.filter((tItem) => tItem.status === 'downloading').length);
+          const activeThreads = Math.max(1, this.getActiveConnectionCount());
+          const perThreadBytesPerSec = (limitKB * 1024) / (activeTasks * activeThreads);
+
+          const expectedMs = (chunkBytes / perThreadBytesPerSec) * 1000;
+          const elapsedMs = performance.now() - lastTime;
+          const delayMs = expectedMs - elapsedMs;
+          if (delayMs > 4 && token === this.runToken) {
+            await sleep(Math.min(delayMs, 1500));
+          }
+        }
+
+        /* ---------------- SIMULATED 50 MB DEMO ENGINE ---------------- */
+        _startSimulation(token) {
+          this.totalSize = 50 * 1024 * 1024; // 50 MB
+          this.supportsRange = true;
+          this.downloaded = 0;
+          this.hasResolvedFilename = true;
+          this.mimeType = 'text/plain;charset=utf-8';
+          this.category = detectCategory(this.filename);
+          this._prepareSegments();
+          this._resumeSimulation(token);
+        }
+
+        async _resumeSimulation(token) {
+          this.status = 'downloading';
+          this.downloaded = this.chunks.reduce((sum, c) => sum + c.downloaded, 0);
+          this._lastSpeedSampleBytes = this.downloaded;
+          this._lastSpeedSampleTime = performance.now();
+          renderAll();
+
+          const workers = this.chunks
+            .filter((c) => c.current <= c.end)
+            .map((chunk) => this._runSimulatedChunk(chunk, token));
+
+          await Promise.all(workers);
+
+          if (token !== this.runToken || this.status !== 'downloading') return;
+          if (this.chunks.every((c) => c.current > c.end)) {
+            const locale = state.lang === 'en' ? 'en-US' : 'ar-EG';
+            const summary = [
+              t('demoReportTitle'),
+              '====================================',
+              `${t('demoReportFile')}: ${this.filename}`,
+              `${t('demoReportSize')}: ${formatBytes(this.totalSize)}`,
+              `${t('demoReportConns')}: ${this.chunks.length}`,
+              `${t('demoReportDate')}: ${new Date().toLocaleString(locale)}`,
+              '',
+              t('demoReportNote')
+            ].join('\n');
+            const blob = new Blob([summary], { type: 'text/plain;charset=utf-8' });
+            this._finishWithBlob(blob, true);
+          }
+        }
+
+        async _runSimulatedChunk(chunk, token) {
+          chunk.status = 'active';
+          let baseRate = (380 + Math.random() * 520) * 1024;
+
+          while (chunk.current <= chunk.end) {
+            if (token !== this.runToken || this.status !== 'downloading') {
+              if (this.status === 'paused') chunk.status = 'paused';
+              chunk.speed = 0;
+              return;
+            }
+
+            await sleep(100);
+            if (token !== this.runToken || this.status !== 'downloading') {
+              if (this.status === 'paused') chunk.status = 'paused';
+              chunk.speed = 0;
+              return;
+            }
+
+            baseRate = Math.max(180 * 1024, Math.min(1300 * 1024, baseRate + (Math.random() - 0.48) * 180 * 1024));
+            let effectiveRate = baseRate;
+
+            if (state.settings.speedLimitKB > 0) {
+              const activeTasks = Math.max(1, state.tasks.filter((tItem) => tItem.status === 'downloading').length);
+              const activeThreads = Math.max(1, this.getActiveConnectionCount());
+              const cap = (state.settings.speedLimitKB * 1024) / (activeTasks * activeThreads);
+              effectiveRate = Math.min(effectiveRate, cap);
+            }
+
+            const step = Math.max(1024, Math.floor(effectiveRate * 0.1));
+            const remaining = (chunk.end - chunk.current) + 1;
+            const add = Math.min(step, remaining);
+
+            chunk.current += add;
+            chunk.downloaded += add;
+            this.downloaded += add;
+          }
+
+          if (token === this.runToken) {
+            chunk.status = 'done';
+            chunk.speed = 0;
+          }
+        }
+
+        /* ---------------- CONTROLS: PAUSE / RESUME / CANCEL / SAVE ---------------- */
+        pause() {
+          if (this.status !== 'downloading' && this.status !== 'probing') return;
+          if (!this.supportsRange && this.status === 'downloading') {
+            showToast(t('toastRangeUnsupported'), 'warning');
+            return;
+          }
+          this.runToken++;
+          this.status = 'paused';
+          this.speed = 0;
+          this.eta = null;
+          this._abortAllChunkControllers();
+          for (const c of this.chunks) {
+            if (c.status === 'active') c.status = 'paused';
+            c.speed = 0;
+          }
+          persistHistory();
+          renderAll();
+        }
+
+        resume() {
+          if (this.status !== 'paused' && this.status !== 'error' && this.status !== 'cors_error') return;
+
+          if (this.fromPreviousSession || this.chunks.length === 0 || !this.supportsRange) {
+            this.start();
+            return;
+          }
+
+          this.runToken++;
+          const token = this.runToken;
+          this.errorCode = '';
+          this.errorDetail = '';
+          this.errorMessage = '';
+
+          if (this.isSimulated) {
+            this._resumeSimulation(token);
+          } else {
+            this._launchMultiConnectionWorkers(token);
+          }
+        }
+
+        cancel() {
+          this.runToken++;
+          this.status = 'cancelled';
+          this.speed = 0;
+          this.eta = null;
+          this._abortAllChunkControllers();
+          for (const c of this.chunks) {
+            c.parts = [];
+            c.controller = null;
+            c.speed = 0;
+          }
+          if (this.blobUrl) {
+            URL.revokeObjectURL(this.blobUrl);
+            this.blobUrl = null;
+          }
+          persistHistory();
+          renderAll();
+        }
+
+        _abortAllChunkControllers() {
+          if (this.probeController) {
+            try { this.probeController.abort(); } catch (_) {}
+            this.probeController = null;
+          }
+          if (this.singleController) {
+            try { this.singleController.abort(); } catch (_) {}
+            this.singleController = null;
+          }
+          for (const c of this.chunks) {
+            if (c.controller) {
+              try { c.controller.abort(); } catch (_) {}
+              c.controller = null;
+            }
+          }
+        }
+
+        _handleNetworkError(err) {
+          this.runToken++;
+          this._abortAllChunkControllers();
+          this.speed = 0;
+          this.eta = null;
+          const msg = err ? String(err.message || err) : '';
+
+          if (!this.hasResolvedFilename) {
+            this.filename = this.customFilename || extractFilenameFromHeadersOrUrl(null, this.url, this.url);
+            this.hasResolvedFilename = true;
+            this.category = detectCategory(this.filename);
+          }
+
+          if (err instanceof TypeError || msg === 'CORS_OPAQUE' || msg.toLowerCase().includes('failed to fetch') || msg.toLowerCase().includes('networkerror')) {
+            this.status = 'cors_error';
+            this.errorCode = 'cors';
+            this.errorDetail = '';
+            this.errorMessage = t('errCorsMsg');
+            showToast(t('toastCorsBlocked', { name: this.filename }), 'warning');
+          } else if (msg.startsWith('HTTP_')) {
+            const code = msg.replace('HTTP_', '');
+            this.status = 'error';
+            this.errorCode = 'http';
+            this.errorDetail = code;
+            this.errorMessage = t('errHttpMsg', { code });
+            showToast(t('toastDownloadFailedName', { name: this.filename, err: this.errorMessage }), 'error');
+          } else {
+            this.status = 'error';
+            this.errorCode = 'generic';
+            this.errorDetail = msg;
+            this.errorMessage = msg || t('errGenericMsg');
+            showToast(t('toastDownloadFailed', { err: this.errorMessage }), 'error');
+          }
+          persistHistory();
+          renderAll();
+        }
+
+        _finishWithBlob(blob, isDemo = false) {
+          this.status = 'completed';
+          this.speed = 0;
+          this.eta = 0;
+          if (!isDemo && blob) {
+            // The blob holds exactly the bytes we received, so report its real size
+            // instead of a Content-Length that may have described a compressed body.
+            this.totalSize = blob.size;
+            this.downloaded = blob.size;
+          } else if (this.totalSize > 0) {
+            this.downloaded = this.totalSize;
+          }
+          this.blobUrl = URL.createObjectURL(blob);
+          persistHistory();
+          renderAll();
+
+          if (isDemo) {
+            showToast(t('toastSimComplete', { name: this.filename }), 'success');
+          } else {
+            showToast(t('toastRealComplete', { name: this.filename }), 'success');
+            this.triggerBrowserSave();
+          }
+        }
+
+        triggerBrowserSave() {
+          if (!this.blobUrl) {
+            showToast(t('toastPrevSession'), 'info');
+            return;
+          }
+          const a = document.createElement('a');
+          a.href = this.blobUrl;
+          a.download = this.isSimulated ? this.filename.replace(/\.zip$/i, '_Report.txt') : this.filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
+
+        triggerNativeChromeDownload() {
+          const a = document.createElement('a');
+          a.href = this.url;
+          a.download = this.filename || '';
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast(t('toastChromeDirect'), 'info');
+        }
+
+        sampleSpeed() {
+          const now = performance.now();
+          const dt = (now - this._lastSpeedSampleTime) / 1000;
+          if (dt <= 0.1) return;
+
+          if (this.status === 'downloading') {
+            const deltaBytes = Math.max(0, this.downloaded - this._lastSpeedSampleBytes);
+            const instantSpeed = deltaBytes / dt;
+            this.speed = this.speed > 0 ? (this.speed * 0.35 + instantSpeed * 0.65) : instantSpeed;
+
+            if (this.totalSize > 0 && this.speed > 0) {
+              const remaining = Math.max(0, this.totalSize - this.downloaded);
+              this.eta = remaining / this.speed;
+            } else {
+              this.eta = null;
+            }
+
+            for (const c of this.chunks) {
+              const prev = c._lastSampleBytes || 0;
+              if (c.status === 'active') {
+                const cDelta = Math.max(0, c.downloaded - prev);
+                const cInstant = cDelta / dt;
+                c.speed = c.speed > 0 ? (c.speed * 0.4 + cInstant * 0.6) : cInstant;
+              } else {
+                c.speed = 0;
+              }
+              c._lastSampleBytes = c.downloaded;
+            }
+          } else {
+            this.speed = 0;
+            this.eta = null;
+            for (const c of this.chunks) {
+              c.speed = 0;
+              c._lastSampleBytes = c.downloaded;
+            }
+          }
+
+          this._lastSpeedSampleBytes = this.downloaded;
+          this._lastSpeedSampleTime = now;
+
+          this.speedHistory.push(this.speed);
+          if (this.speedHistory.length > 30) {
+            this.speedHistory.shift();
+          }
+        }
+      }
+
+      /* ================================================================
+       * 6. LIVE SPEED CHART (RESPONSIVE HIGH-DPI CANVAS)
+       * ================================================================ */
+      const chartCanvas = document.getElementById('speed-chart-canvas');
+      const chartWrapper = document.getElementById('speed-chart-wrapper');
+
+      function resizeAndDrawChart() {
+        if (!chartCanvas || !chartWrapper) return;
+        const rect = chartWrapper.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.floor(rect.width * dpr);
+        const targetH = Math.floor(rect.height * dpr);
+        if (chartCanvas.width !== targetW || chartCanvas.height !== targetH) {
+          chartCanvas.width = targetW;
+          chartCanvas.height = targetH;
+        }
+
+        const ctx = chartCanvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const w = rect.width;
+        const h = rect.height;
+        const isDark = document.documentElement.classList.contains('dark');
+
+        ctx.clearRect(0, 0, w, h);
+
+        const task = getSelectedTask();
+        const data = task ? task.speedHistory : new Array(30).fill(0);
+        const maxVal = Math.max(1024 * 50, ...data) * 1.15;
+
+        ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(100, 116, 139, 0.15)';
+        ctx.lineWidth = 1;
+        const gridRows = 3;
+        for (let i = 1; i <= gridRows; i++) {
+          const y = Math.round((h / (gridRows + 1)) * i) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        const padTop = 8;
+        const padBottom = 6;
+        const plotH = Math.max(10, h - padTop - padBottom);
+        const stepX = w / Math.max(1, data.length - 1);
+
+        const points = data.map((val, idx) => ({
+          x: idx * stepX,
+          y: padTop + plotH - (val / maxVal) * plotH
+        }));
+
+        const grad = ctx.createLinearGradient(0, padTop, 0, h);
+        grad.addColorStop(0, isDark ? 'rgba(16, 185, 129, 0.35)' : 'rgba(16, 185, 129, 0.28)');
+        grad.addColorStop(1, 'rgba(6, 182, 212, 0.01)');
+
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, h);
+        for (let i = 0; i < points.length; i++) {
+          ctx.lineTo(points[i].x, points[i].y);
+        }
+        ctx.lineTo(points[points.length - 1].x, h);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let i = 0; i < points.length; i++) {
+          if (i === 0) ctx.moveTo(points[i].x, points[i].y);
+          else ctx.lineTo(points[i].x, points[i].y);
+        }
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        const last = points[points.length - 1];
+        if (last) {
+          ctx.beginPath();
+          ctx.arc(last.x - 1, last.y, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#06b6d4';
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        const peakEl = document.getElementById('chart-peak-speed');
+        if (peakEl) {
+          const peak = Math.max(0, ...data);
+          peakEl.textContent = t('chartPeak', { speed: formatSpeed(peak) });
+        }
+      }
+
+      if (typeof ResizeObserver !== 'undefined' && chartWrapper) {
+        new ResizeObserver(() => resizeAndDrawChart()).observe(chartWrapper);
+      }
+      window.addEventListener('resize', resizeAndDrawChart);
+
+      /* ================================================================
+       * 7. RENDERING UI (SIDEBAR, TABLE, TOOLBAR, INSPECTOR)
+       * ================================================================ */
+      function getSelectedTask() {
+        return state.tasks.find((tItem) => tItem.id === state.selectedTaskId) || null;
+      }
+
+      function getFilteredTasks() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return state.tasks.filter((task) => {
+          if (state.filterType === 'status') {
+            if (state.filterValue === 'active' && task.status !== 'downloading' && task.status !== 'probing') return false;
+            if (state.filterValue === 'completed' && task.status !== 'completed') return false;
+            if (state.filterValue === 'paused' && task.status !== 'paused') return false;
+          } else if (state.filterType === 'category') {
+            if (task.category !== state.filterValue) return false;
+          }
+          if (q) {
+            const hay = `${task.getDisplayName()} ${task.url}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function getFileIconSvg(category) {
+        const map = {
+          compressed: `<svg class="w-5 h-5 text-purple-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" /></svg>`,
+          documents: `<svg class="w-5 h-5 text-sky-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>`,
+          media: `<svg class="w-5 h-5 text-pink-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>`,
+          programs: `<svg class="w-5 h-5 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>`,
+          other: `<svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>`
+        };
+        return map[category] || map.other;
+      }
+
+      function getStatusBadgeClasses(status) {
+        switch (status) {
+          case 'downloading': return 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30';
+          case 'probing': return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30';
+          case 'completed': return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30';
+          case 'paused': return 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30';
+          case 'cors_error': return 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-500/30';
+          case 'error': return 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30';
+          default: return 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/20';
+        }
+      }
+
+      function updateToolbarAndSidebar() {
+        const tasks = state.tasks;
+        const activeCount = tasks.filter((tItem) => tItem.status === 'downloading' || tItem.status === 'probing').length;
+        const completedCount = tasks.filter((tItem) => tItem.status === 'completed').length;
+        const pausedCount = tasks.filter((tItem) => tItem.status === 'paused').length;
+
+        document.getElementById('count-all').textContent = tasks.length;
+        document.getElementById('count-active').textContent = activeCount;
+        document.getElementById('count-completed').textContent = completedCount;
+        document.getElementById('count-paused').textContent = pausedCount;
+
+        for (const cat of ['compressed', 'documents', 'media', 'programs', 'other']) {
+          document.getElementById(`count-cat-${cat}`).textContent = tasks.filter((tItem) => tItem.category === cat).length;
+        }
+
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+          const isMatch = btn.dataset.filterType === state.filterType && btn.dataset.filterValue === state.filterValue;
+          btn.classList.toggle('bg-emerald-500/15', isMatch);
+          btn.classList.toggle('text-emerald-700', isMatch);
+          btn.classList.toggle('dark:text-emerald-300', isMatch);
+          btn.classList.toggle('text-slate-600', !isMatch);
+          btn.classList.toggle('dark:text-slate-300', !isMatch);
+          btn.classList.toggle('hover:bg-slate-100', !isMatch);
+          btn.classList.toggle('dark:hover:bg-slate-800/70', !isMatch);
+        });
+
+        document.getElementById('active-filter-label').textContent = getCategoryLabel(state.filterValue);
+
+        const totalSpeed = tasks.reduce((sum, tItem) => sum + (tItem.status === 'downloading' ? tItem.speed : 0), 0);
+        const totalConns = tasks.reduce((sum, tItem) => sum + tItem.getActiveConnectionCount(), 0);
+        document.getElementById('total-bandwidth-speed').textContent = formatSpeed(totalSpeed);
+        document.getElementById('total-active-conns').textContent = formatConnectionsCount(totalConns);
+
+        const dot = document.getElementById('sidebar-active-dot');
+        dot.className = totalSpeed > 0
+          ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse'
+          : 'w-2 h-2 rounded-full bg-slate-400';
+
+        const barPct = totalSpeed > 0 ? Math.min(100, Math.max(8, (totalSpeed / (10 * 1024 * 1024)) * 100)) : 0;
+        document.getElementById('bandwidth-bar').style.width = `${barPct}%`;
+
+        const sel = getSelectedTask();
+        document.getElementById('btn-delete').disabled = !sel;
+        document.getElementById('btn-pause').disabled = !sel || (sel.status !== 'downloading' && sel.status !== 'probing');
+        document.getElementById('btn-resume').disabled = !sel || !['paused', 'error', 'cors_error'].includes(sel.status);
+      }
+
+      function renderTable() {
+        const emptyState = document.getElementById('empty-state');
+        const tableContainer = document.getElementById('table-container');
+        const filteredEmpty = document.getElementById('filtered-empty');
+        const tbody = document.getElementById('download-tbody');
+        const rtl = isRtl();
+
+        if (state.tasks.length === 0) {
+          emptyState.classList.remove('hidden');
+          tableContainer.classList.add('hidden');
+          tbody.innerHTML = '';
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        tableContainer.classList.remove('hidden');
+
+        const visible = getFilteredTasks();
+        if (visible.length === 0) {
+          filteredEmpty.classList.remove('hidden');
+          tbody.innerHTML = '';
+          return;
+        }
+        filteredEmpty.classList.add('hidden');
+
+        const alignStart = rtl ? 'text-right' : 'text-left';
+        const alignEnd = rtl ? 'text-left' : 'text-right';
+        const gradDir = rtl ? 'bg-gradient-to-l' : 'bg-gradient-to-r';
+
+        tbody.innerHTML = visible.map((task) => {
+          const safeId = escapeHtml(task.id);
+          const displayName = task.getDisplayName();
+          const isSelected = task.id === state.selectedTaskId;
+          const pct = task.getProgressPercent();
+          const unknownStream = task.status === 'downloading' && task.totalSize === 0;
+          const sizeDisplay = task.totalSize > 0
+            ? formatBytes(task.totalSize)
+            : (task.downloaded > 0 ? formatBytes(task.downloaded) : t('unknownSize'));
+
+          const connLabel = task.status === 'probing'
+            ? '...'
+            : formatConnectionsCount(task.supportsRange ? (task.chunks.length || task.numConnections) : 1);
+
+          let inlineAction = '';
+          if (task.status === 'completed' && task.blobUrl) {
+            inlineAction = `<button type="button" data-row-action="save" data-task-id="${safeId}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition">${escapeHtml(task.isSimulated ? t('actionSaveReport') : t('actionSaveFile'))}</button>`;
+          } else if (task.status === 'completed' && !task.blobUrl) {
+            inlineAction = `<button type="button" data-row-action="restart" data-task-id="${safeId}" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-emerald-500/20 text-[11px] font-bold transition">${escapeHtml(t('actionRestart'))}</button>`;
+          } else if (task.status === 'cors_error') {
+            inlineAction = `<button type="button" data-row-action="chrome" data-task-id="${safeId}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition">${escapeHtml(t('actionChrome'))}</button>`;
+          }
+
+          const progressColor = task.status === 'completed'
+            ? 'from-emerald-500 to-emerald-400'
+            : task.status === 'paused'
+            ? 'from-amber-500 to-amber-400'
+            : (task.status === 'error' || task.status === 'cors_error')
+            ? 'from-rose-500 to-orange-500'
+            : 'from-emerald-500 to-cyan-400';
+
+          return `
+            <tr data-select-task="${safeId}"
+              class="cursor-pointer transition ${isSelected ? 'bg-emerald-500/10 dark:bg-emerald-500/15' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'}">
+              <td class="py-3 px-4 max-w-[260px]">
+                <div class="flex items-center gap-2.5">
+                  ${getFileIconSvg(task.category)}
+                  <div class="min-w-0">
+                    <div class="font-bold text-xs sm:text-sm truncate flex items-center gap-1.5" title="${escapeHtml(displayName)}">
+                      <span class="truncate">${escapeHtml(displayName)}</span>
+                      ${task.isSimulated ? `<span class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 font-bold">${escapeHtml(t('badgeSim'))}</span>` : ''}
+                    </div>
+                    <div dir="ltr" class="text-[11px] text-slate-400 truncate font-mono ${alignStart}">${escapeHtml(task.url)}</div>
+                  </div>
+                </div>
+              </td>
+              <td dir="ltr" class="py-3 px-3 text-xs font-semibold tabular-nums ${alignStart}">${escapeHtml(sizeDisplay)}</td>
+              <td class="py-3 px-3">
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full rounded-full ${gradDir} ${progressColor} ${unknownStream ? 'animate-pulse w-2/3' : ''}" style="${unknownStream ? '' : `width:${pct.toFixed(1)}%`}"></div>
+                  </div>
+                  <span dir="ltr" class="text-[11px] font-bold tabular-nums w-11 ${alignEnd}">${unknownStream ? '...' : `${pct.toFixed(1)}%`}</span>
+                </div>
+              </td>
+              <td dir="ltr" class="py-3 px-3 text-xs font-bold tabular-nums text-cyan-600 dark:text-cyan-400 ${alignStart}">${task.speed > 0 ? formatSpeed(task.speed) : '-'}</td>
+              <td class="py-3 px-3 text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">${task.status === 'downloading' ? formatETA(task.eta) : '-'}</td>
+              <td class="py-3 px-3 text-xs font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(connLabel)}</td>
+              <td class="py-3 px-4">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${getStatusBadgeClasses(task.status)}">
+                    ${escapeHtml(getStatusLabel(task.status))}
+                  </span>
+                  ${inlineAction}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderInspector() {
+        const task = getSelectedTask();
+        const emptyEl = document.getElementById('inspector-empty');
+        const contentEl = document.getElementById('inspector-content');
+        const titleEl = document.getElementById('inspector-title');
+        const badgeEl = document.getElementById('inspector-badge');
+        const copyBtn = document.getElementById('inspector-copy-url');
+        const dotEl = document.getElementById('inspector-status-dot');
+        const corsBox = document.getElementById('inspector-cors-box');
+        const rtl = isRtl();
+
+        if (!task) {
+          emptyEl.classList.remove('hidden');
+          contentEl.classList.add('hidden');
+          titleEl.textContent = t('inspectorDefaultTitle');
+          badgeEl.classList.add('hidden');
+          copyBtn.classList.add('hidden');
+          dotEl.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        contentEl.classList.remove('hidden');
+        copyBtn.classList.remove('hidden');
+
+        titleEl.textContent = task.getDisplayName();
+        badgeEl.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${getStatusBadgeClasses(task.status)}`;
+        badgeEl.textContent = getStatusLabel(task.status);
+
+        dotEl.className = task.status === 'downloading'
+          ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0'
+          : task.status === 'completed'
+          ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0'
+          : task.status === 'paused'
+          ? 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0'
+          : 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
+
+        corsBox.classList.toggle('hidden', task.status !== 'cors_error');
+
+        document.getElementById('stat-total-size').textContent = task.totalSize > 0 ? formatBytes(task.totalSize) : t('unknownSize');
+        document.getElementById('stat-downloaded').textContent = formatBytes(task.downloaded);
+        document.getElementById('stat-speed').textContent = task.speed > 0 ? formatSpeed(task.speed) : '0 KB/s';
+        document.getElementById('stat-eta').textContent = task.status === 'downloading' ? formatETA(task.eta) : '--';
+        document.getElementById('stat-resume').innerHTML = task.supportsRange
+          ? `<span class="text-emerald-600 dark:text-emerald-400">${escapeHtml(t('resumeYes'))}</span>`
+          : `<span class="text-amber-600 dark:text-amber-400">${escapeHtml(t('resumeNo'))}</span>`;
+        document.getElementById('stat-status').textContent = task.getLocalizedError() || getStatusLabel(task.status);
+        document.getElementById('stat-url').textContent = task.url;
+
+        const pct = task.getProgressPercent();
+        document.getElementById('stat-percent').textContent = task.totalSize > 0 ? `${pct.toFixed(1)}%` : formatBytes(task.downloaded);
+
+        const segMap = document.getElementById('segmented-map');
+        const chunks = task.chunks.length > 0 ? task.chunks : [{
+          index: 0, start: 0, end: Math.max(1, task.totalSize - 1),
+          downloaded: task.downloaded, speed: task.speed,
+          status: task.status === 'completed' ? 'done' : task.status
+        }];
+
+        const gradDir = rtl ? 'bg-gradient-to-l' : 'bg-gradient-to-r';
+
+        segMap.innerHTML = chunks.map((c) => {
+          const totalChunkBytes = Math.max(1, (c.end - c.start) + 1);
+          const cPct = c.status === 'done'
+            ? 100
+            : (task.totalSize > 0 ? Math.min(100, (c.downloaded / totalChunkBytes) * 100) : (task.status === 'completed' ? 100 : 0));
+          const barBg = c.status === 'done'
+            ? 'bg-emerald-500'
+            : c.status === 'paused'
+            ? 'bg-amber-500'
+            : c.status === 'error'
+            ? 'bg-rose-500'
+            : `${gradDir} from-cyan-400 to-emerald-500`;
+          const tip = escapeHtml(t('connTooltip', { idx: c.index + 1, pct: cPct.toFixed(1) }));
+          return `<div class="flex-1 h-full bg-slate-300/70 dark:bg-slate-900 rounded-[3px] overflow-hidden relative" title="${tip}"><div class="h-full ${barBg} transition-all duration-150" style="width:${cPct.toFixed(1)}%"></div></div>`;
+        }).join('');
+
+        const grid = document.getElementById('connections-grid');
+        const doneChunks = chunks.filter((c) => c.status === 'done').length;
+        document.getElementById('chunks-summary-text').textContent = t('chunksSummary', { done: doneChunks, total: chunks.length });
+
+        grid.innerHTML = chunks.map((c) => {
+          const totalChunkBytes = Math.max(1, (c.end - c.start) + 1);
+          const cPct = c.status === 'done'
+            ? 100
+            : (task.totalSize > 0 ? Math.min(100, (c.downloaded / totalChunkBytes) * 100) : 0);
+
+          const dotColor = c.status === 'done'
+            ? 'bg-emerald-500'
+            : c.status === 'active'
+            ? 'bg-cyan-400 animate-pulse'
+            : c.status === 'paused'
+            ? 'bg-amber-400'
+            : c.status === 'error'
+            ? 'bg-rose-500'
+            : 'bg-slate-400';
+
+          const subInfo = c.status === 'active' && c.speed > 0
+            ? `${formatBytes(c.downloaded)} • ${formatSpeed(c.speed)}`
+            : formatBytes(c.downloaded);
+
+          return `
+            <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 text-[11px]">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+                  <span>#${c.index + 1}</span>
+                </span>
+                <span dir="ltr" class="font-bold tabular-nums text-slate-600 dark:text-slate-300">${cPct.toFixed(0)}%</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full ${c.status === 'done' ? 'bg-emerald-500' : c.status === 'paused' ? 'bg-amber-500' : 'bg-cyan-500'} transition-all duration-150" style="width:${cPct.toFixed(1)}%"></div>
+              </div>
+              <div dir="ltr" class="mt-1 text-[10px] text-slate-400 truncate tabular-nums">${escapeHtml(subInfo)}</div>
+            </div>
+          `;
+        }).join('');
+
+        if (!state.inspectorCollapsed) {
+          resizeAndDrawChart();
+        }
+      }
+
+      function renderAll() {
+        updateToolbarAndSidebar();
+        renderTable();
+        renderInspector();
+      }
+
+      function updateSpeedLimitBadge() {
+        const ind = document.getElementById('speed-limit-indicator');
+        const txt = document.getElementById('speed-limit-text');
+        if (state.settings.speedLimitKB > 0) {
+          ind.classList.remove('hidden');
+          txt.textContent = t('speedLimitBadge', { limit: state.settings.speedLimitKB });
+        } else {
+          ind.classList.add('hidden');
+        }
+      }
+
+      /* ================================================================
+       * 8. TASK CREATION & ACTIONS
+       * ================================================================ */
+      function addNewDownload(url, customFilename = '', numConnections = state.settings.defaultConnections) {
+        const cleanUrl = (url || '').trim();
+        if (!/^https?:\/\//i.test(cleanUrl)) {
+          showToast(t('toastInvalidUrl'), 'warning');
+          return;
+        }
+        const task = new DownloadTask({
+          url: cleanUrl,
+          customFilename,
+          numConnections,
+          isSimulated: false
+        });
+        state.tasks.unshift(task);
+        state.selectedTaskId = task.id;
+        renderAll();
+        task.start();
+      }
+
+      function startSimulatedDemo() {
+        const demoCount = state.tasks.filter((tItem) => tItem.isSimulated).length + 1;
+        const conns = state.settings.defaultConnections || 8;
+        const task = new DownloadTask({
+          url: `https://demo.webidm.local/packages/WebIDM_Demo_50MB_v${demoCount}.zip`,
+          customFilename: `WebIDM_Demo_Package_50MB_${demoCount}.zip`,
+          numConnections: conns,
+          isSimulated: true
+        });
+        state.tasks.unshift(task);
+        state.selectedTaskId = task.id;
+        showToast(t('toastSimStart', { conns: formatConnectionsCount(conns) }), 'info');
+        renderAll();
+        task.start();
+      }
+
+      /* ================================================================
+       * 9. MODALS, THEME & EVENT BINDINGS
+       * ================================================================ */
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem(STORAGE_THEME_KEY); } catch (_) {}
+        if (saved === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      }
+
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light');
+        } catch (_) {}
+        resizeAndDrawChart();
+      }
+
+      function toggleMobileSidebar(open) {
+        state.mobileSidebarOpen = Boolean(open);
+        syncSidebarPositionClasses();
+      }
+
+      function bindEvents() {
+        // Language Toggle
+        document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+          setLanguage(state.lang === 'ar' ? 'en' : 'ar');
+        });
+
+        // Theme Toggle
+        document.getElementById('btn-theme-toggle').addEventListener('click', toggleTheme);
+
+        // Mobile sidebar
+        document.getElementById('btn-mobile-sidebar').addEventListener('click', () => toggleMobileSidebar(true));
+        document.getElementById('btn-close-sidebar').addEventListener('click', () => toggleMobileSidebar(false));
+        document.getElementById('sidebar-backdrop').addEventListener('click', () => toggleMobileSidebar(false));
+
+        // Sidebar Filter Buttons (Status & Category)
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.filterType = btn.dataset.filterType || 'status';
+            state.filterValue = btn.dataset.filterValue || 'all';
+            renderAll();
+            toggleMobileSidebar(false);
+          });
+        });
+
+        // Open Add URL Modal
+        const openAddModal = () => {
+          const connsSlider = document.getElementById('input-connections');
+          connsSlider.value = state.settings.defaultConnections;
+          document.getElementById('label-connections-val').textContent = formatConnectionsCount(connsSlider.value);
+          openModal('modal-add-url');
+          setTimeout(() => document.getElementById('input-url').focus(), 60);
+        };
+        document.getElementById('btn-add-url').addEventListener('click', openAddModal);
+        document.getElementById('empty-btn-add').addEventListener('click', openAddModal);
+
+        // Auto-trim URL input on blur so pasted trailing spaces don't trip native type="url"
+        const urlInputEl = document.getElementById('input-url');
+        urlInputEl.addEventListener('blur', () => {
+          urlInputEl.value = urlInputEl.value.trim();
+        });
+
+        // Demo Simulation triggers
+        document.getElementById('btn-demo-toolbar').addEventListener('click', startSimulatedDemo);
+        document.getElementById('empty-btn-demo').addEventListener('click', startSimulatedDemo);
+        document.getElementById('modal-btn-demo').addEventListener('click', () => {
+          closeModal('modal-add-url');
+          startSimulatedDemo();
+        });
+
+        // Empty-state quick test file buttons
+        document.querySelectorAll('.quick-test-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            addNewDownload(btn.dataset.quickUrl, btn.dataset.quickName, state.settings.defaultConnections);
+          });
+        });
+
+        // Modal quick-fill chips
+        document.querySelectorAll('.fill-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            document.getElementById('input-url').value = chip.dataset.fillUrl;
+            document.getElementById('input-filename').value = chip.dataset.fillName || '';
+          });
+        });
+
+        // Paste from clipboard
+        document.getElementById('btn-paste-url').addEventListener('click', async () => {
+          try {
+            if (navigator.clipboard && navigator.clipboard.readText) {
+              const text = await navigator.clipboard.readText();
+              if (text) {
+                document.getElementById('input-url').value = text.trim();
+                showToast(t('toastPasted'), 'success');
+                return;
+              }
+            }
+            showToast(t('toastPasteShortcut'), 'info');
+            document.getElementById('input-url').focus();
+          } catch (_) {
+            showToast(t('toastPasteShortcut'), 'info');
+            document.getElementById('input-url').focus();
+          }
+        });
+
+        // Add URL Connections Slider label
+        document.getElementById('input-connections').addEventListener('input', (e) => {
+          document.getElementById('label-connections-val').textContent = formatConnectionsCount(e.target.value);
+        });
+
+        // Submit Add URL Form
+        document.getElementById('form-add-url').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const url = document.getElementById('input-url').value.trim();
+          const customName = document.getElementById('input-filename').value.trim();
+          const conns = Number(document.getElementById('input-connections').value) || 8;
+          closeModal('modal-add-url');
+          document.getElementById('form-add-url').reset();
+          addNewDownload(url, customName, conns);
+        });
+
+        // Toolbar Actions
+        document.getElementById('btn-pause').addEventListener('click', () => {
+          const task = getSelectedTask();
+          if (task) task.pause();
+        });
+
+        document.getElementById('btn-resume').addEventListener('click', () => {
+          const task = getSelectedTask();
+          if (task) task.resume();
+        });
+
+        document.getElementById('btn-stop-all').addEventListener('click', () => {
+          let stopped = 0;
+          for (const task of state.tasks) {
+            if (task.status === 'downloading' || task.status === 'probing') {
+              if (task.supportsRange || task.status === 'probing') {
+                task.pause();
+              } else {
+                task.cancel();
+              }
+              stopped++;
+            }
+          }
+          showToast(stopped > 0 ? t('toastStoppedAll', { count: stopped }) : t('toastNoActiveToStop'), 'info');
+        });
+
+        document.getElementById('btn-delete').addEventListener('click', () => {
+          const task = getSelectedTask();
+          if (!task) return;
+          task.cancel();
+          state.tasks = state.tasks.filter((tItem) => tItem.id !== task.id);
+          state.selectedTaskId = state.tasks[0] ? state.tasks[0].id : null;
+          persistHistory();
+          renderAll();
+          showToast(t('toastDeleted'), 'info');
+        });
+
+        document.getElementById('btn-clear-completed').addEventListener('click', () => {
+          const before = state.tasks.length;
+          state.tasks = state.tasks.filter((tItem) => {
+            const removable = ['completed', 'cancelled', 'error', 'cors_error'].includes(tItem.status);
+            if (removable && tItem.blobUrl) URL.revokeObjectURL(tItem.blobUrl);
+            return !removable;
+          });
+          if (!state.tasks.some((tItem) => tItem.id === state.selectedTaskId)) {
+            state.selectedTaskId = state.tasks[0] ? state.tasks[0].id : null;
+          }
+          persistHistory();
+          renderAll();
+          const removed = before - state.tasks.length;
+          showToast(removed > 0 ? t('toastClearedFinished', { count: removed }) : t('toastNothingToClear'), 'info');
+        });
+
+        // Search input
+        document.getElementById('search-input').addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          renderTable();
+        });
+
+        // Table delegation (Row selection + inline buttons)
+        document.getElementById('download-tbody').addEventListener('click', (e) => {
+          const actionBtn = e.target.closest('[data-row-action]');
+          if (actionBtn) {
+            e.stopPropagation();
+            const task = state.tasks.find((tItem) => tItem.id === actionBtn.dataset.taskId);
+            if (!task) return;
+            const action = actionBtn.dataset.rowAction;
+            if (action === 'save') task.triggerBrowserSave();
+            else if (action === 'restart') task.start();
+            else if (action === 'chrome') task.triggerNativeChromeDownload();
+            return;
+          }
+          const row = e.target.closest('tr[data-select-task]');
+          if (row) {
+            state.selectedTaskId = row.dataset.selectTask;
+            renderAll();
+          }
+        });
+
+        // Inspector controls
+        document.getElementById('inspector-copy-url').addEventListener('click', () => {
+          const task = getSelectedTask();
+          if (task) copyTextToClipboard(task.url);
+        });
+
+        document.getElementById('cors-direct-chrome-btn').addEventListener('click', () => {
+          const task = getSelectedTask();
+          if (task) task.triggerNativeChromeDownload();
+        });
+
+        document.getElementById('cors-open-settings-btn').addEventListener('click', openSettingsModal);
+
+        document.getElementById('inspector-toggle-collapse').addEventListener('click', () => {
+          state.inspectorCollapsed = !state.inspectorCollapsed;
+          document.getElementById('inspector-body').classList.toggle('hidden', state.inspectorCollapsed);
+          document.getElementById('inspector-chevron').classList.toggle('rotate-180', state.inspectorCollapsed);
+          if (!state.inspectorCollapsed) resizeAndDrawChart();
+        });
+
+        // Settings Modal
+        function openSettingsModal() {
+          document.getElementById('setting-default-conns').value = state.settings.defaultConnections;
+          document.getElementById('setting-conns-badge').textContent = state.settings.defaultConnections;
+          document.getElementById('setting-speed-limit').value = state.settings.speedLimitKB;
+          document.getElementById('setting-cors-proxy').value = state.settings.corsProxy;
+          const clearBtn = document.getElementById('btn-clear-history');
+          clearBtn.dataset.confirmStep = '0';
+          clearBtn.textContent = t('btnClearHistory');
+          openModal('modal-settings');
+        }
+
+        document.getElementById('btn-settings').addEventListener('click', openSettingsModal);
+
+        document.getElementById('setting-default-conns').addEventListener('input', (e) => {
+          document.getElementById('setting-conns-badge').textContent = e.target.value;
+        });
+
+        const proxyInputEl = document.getElementById('setting-cors-proxy');
+        proxyInputEl.addEventListener('blur', () => {
+          proxyInputEl.value = proxyInputEl.value.trim();
+        });
+
+        document.getElementById('form-settings').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.settings.defaultConnections = Math.min(16, Math.max(1, Number(document.getElementById('setting-default-conns').value) || 8));
+          state.settings.speedLimitKB = Math.max(0, Number(document.getElementById('setting-speed-limit').value) || 0);
+          state.settings.corsProxy = document.getElementById('setting-cors-proxy').value.trim();
+          saveSettings();
+          closeModal('modal-settings');
+          showToast(t('toastSettingsSaved'), 'success');
+        });
+
+        // Two-step Clear History
+        document.getElementById('btn-clear-history').addEventListener('click', (e) => {
+          const btn = e.currentTarget;
+          if (btn.dataset.confirmStep !== '1') {
+            btn.dataset.confirmStep = '1';
+            btn.textContent = t('btnConfirmClearHistory');
+            return;
+          }
+          for (const tItem of state.tasks) {
+            tItem.cancel();
+          }
+          state.tasks = [];
+          state.selectedTaskId = null;
+          try { localStorage.removeItem(STORAGE_HISTORY_KEY); } catch (_) {}
+          btn.dataset.confirmStep = '0';
+          btn.textContent = t('btnClearHistory');
+          closeModal('modal-settings');
+          renderAll();
+          showToast(t('toastHistoryCleared'), 'success');
+        });
+
+        // Generic modal close triggers
+        document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+        ['modal-add-url', 'modal-settings'].forEach((id) => {
+          document.getElementById(id).addEventListener('click', (e) => {
+            if (e.target.id === id) closeModal(id);
+          });
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeModal('modal-add-url');
+            closeModal('modal-settings');
+          }
+        });
+      }
+
+      /* ================================================================
+       * 10. LIVE TELEMETRY TICK LOOP (4 FPS UI REFRESH)
+       * ================================================================ */
+      function startTicker() {
+        let speedTickCounter = 0;
+        setInterval(() => {
+          speedTickCounter++;
+          const hasRunning = state.tasks.some((tItem) => tItem.status === 'downloading' || tItem.status === 'probing');
+
+          if (speedTickCounter % 4 === 0) {
+            for (const task of state.tasks) {
+              task.sampleSpeed();
+            }
+          }
+
+          if (hasRunning || speedTickCounter % 4 === 0) {
+            updateToolbarAndSidebar();
+            if (hasRunning) {
+              renderTable();
+              renderInspector();
+            } else if (getSelectedTask()) {
+              resizeAndDrawChart();
+            }
+          }
+        }, 250);
+      }
+
+      /* ================================================================
+       * 11. BOOTSTRAP
+       * ================================================================ */
+      function init() {
+        initTheme();
+        loadSettings();
+        initLang();
+        loadHistory();
+        updateSpeedLimitBadge();
+        if (state.tasks.length > 0) {
+          state.selectedTaskId = state.tasks[0].id;
+        }
+        bindEvents();
+        renderAll();
+        startTicker();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
