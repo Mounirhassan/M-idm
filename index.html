@@ -1781,39 +1781,28 @@
               this.totalSize = parseInt(match[1], 10);
               this.supportsRange = this.totalSize > 0;
             } else {
-              // Server returned 206 (supports Range!), but Content-Range header may be hidden by CORS Expose-Headers.
-              // Perform a lightweight HEAD request to read CORS-safelisted Content-Length!
-              this.supportsRange = true;
-              try {
-                const headResp = await fetch(targetUrl, {
-                  method: 'HEAD',
-                  mode: 'cors',
-                  signal: this.probeController.signal
-                });
-                if (token !== this.runToken) return;
-                if (headResp.ok) {
-                  const headCl = headResp.headers.get('content-length');
-                  if (headCl && /^\d+$/.test(headCl.trim())) {
-                    this.totalSize = parseInt(headCl.trim(), 10);
-                  }
-                }
-              } catch (_) {}
-              if (this.totalSize <= 0) {
-                this.supportsRange = false;
-              }
+              // Server answered a ranged request with 206 but did not expose Content-Range,
+              // so the real byte length is unknown. A HEAD Content-Length cannot stand in
+              // for it: a server that compresses on the fly reports the compressed length
+              // there, which is not the number of bytes fetch() hands us. Take this file
+              // as one stream and let the bytes we receive set the size.
+              this.totalSize = 0;
+              this.supportsRange = false;
             }
           } else {
             const cl = resp.headers.get('content-length');
-            if (cl !== null && /^\d+$/.test(cl.trim())) {
+            if (!this._contentEncoded && cl !== null && /^\d+$/.test(cl.trim())) {
               this.totalSize = parseInt(cl.trim(), 10);
               if (this.totalSize === 0) {
                 this._probeKnownZero = true;
               }
             } else {
+              // Length hidden, or the body is compressed: Content-Length then counts
+              // encoded bytes and says nothing about the file we end up with.
               this.totalSize = 0;
             }
             const acceptRanges = (resp.headers.get('accept-ranges') || '').toLowerCase();
-            this.supportsRange = acceptRanges === 'bytes' && this.totalSize > 0;
+            this.supportsRange = !this._contentEncoded && acceptRanges === 'bytes' && this.totalSize > 0;
           }
         }
 
@@ -1863,6 +1852,21 @@
               }
             }
             const blob = new Blob(orderedParts, { type: this.mimeType });
+            if (this.totalSize > 0 && blob.size !== this.totalSize) {
+              // The parts did not add up to the size the server advertised (compressed
+              // length, truncated range, ...). Never save a short file: fetch it again as
+              // one stream, where the received bytes decide the size.
+              for (const c of this.chunks) {
+                c.parts = [];
+              }
+              this.chunks = [];
+              this.downloaded = 0;
+              this.totalSize = 0;
+              this.supportsRange = false;
+              this.runToken++;
+              this._launchSingleStreamWorker(this.runToken);
+              return;
+            }
             for (const c of this.chunks) {
               c.parts = [];
               c.status = 'done';
@@ -1889,6 +1893,26 @@
 
             if (!resp.ok && resp.status !== 206) {
               throw new Error(`HTTP_${resp.status}`);
+            }
+
+            const segmentEncoding = (resp.headers.get('content-encoding') || '').trim().toLowerCase();
+            if (segmentEncoding && segmentEncoding !== 'identity') {
+              // A compressed segment cannot be stitched to the others: the ranges and the
+              // length describe the encoded stream, not the bytes fetch() decodes. Drop the
+              // parts and take the whole file as one stream.
+              try { resp.body && resp.body.cancel(); } catch (_) {}
+              this._contentEncoded = true;
+              if (chunk.index === 0) {
+                this.runToken++;
+                const nextToken = this.runToken;
+                this._abortAllChunkControllers();
+                this.supportsRange = false;
+                this.chunks = [];
+                this.downloaded = 0;
+                this.totalSize = 0;
+                this._launchSingleStreamWorker(nextToken);
+              }
+              return;
             }
 
             // If server ignored Range and returned full 200 stream, switch cleanly with a fresh runToken
@@ -2051,6 +2075,11 @@
                 chunk.current += value.length;
                 chunk.downloaded += value.length;
                 this.downloaded += value.length;
+                if (this.totalSize > 0 && this.downloaded > this.totalSize) {
+                  // More decoded bytes than the advertised length: that length described
+                  // the compressed body. Track the real count instead.
+                  this.totalSize = this.downloaded;
+                }
 
                 await this._applySpeedThrottle(value.length, lastThrottleTime, token);
                 lastThrottleTime = performance.now();
