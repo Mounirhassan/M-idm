@@ -25,6 +25,7 @@ One `index.html`, about 165 KB. No build step and nothing to install. Tailwind l
 
 ## Limits
 
+- **Direct file links only.** The URL must point at the file itself; a YouTube or Facebook video page link downloads the page, not the video.
 - **Compressed responses are single stream.** A gzip or brotli response reports the compressed length in `Content-Length` and `Content-Range`, while `fetch()` hands the page decoded bytes. Those files are downloaded as one stream and the finished size comes from the assembled Blob, so parallel mode is skipped for them.
 - **Pause and resume need server support.** If the server ignores `Range`, the download restarts from zero instead of resuming.
 - **Nothing survives a reload.** Download state lives in memory. History in `localStorage` is a record only; a reloaded entry cannot resume its file.
